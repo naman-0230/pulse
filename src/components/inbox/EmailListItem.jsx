@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Paperclip, ListTodo, Calendar } from "lucide-react";
+import { Paperclip, ListTodo, Calendar, Bot } from "lucide-react";
 import Avatar from "../shared/Avatar";
 import Checkbox from "../shared/Checkbox";
 import StatusPill from "../shared/StatusPill";
@@ -77,6 +77,13 @@ export default function EmailListItem({
               size={12}
               style={{ color: "var(--info)" }}
               title={`${email.extracted_events?.length || 0} events`}
+            />
+          )}
+                    {email.is_automated && (
+            <Bot
+              size={12}
+              style={{ color: "var(--muted-2)" }}
+              title="Automated sender"
             />
           )}
           {priority !== "normal" && (
