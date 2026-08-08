@@ -1,0 +1,71 @@
+import { Sparkles, AlertCircle } from "lucide-react";
+import { titleCase } from "../../lib/utils";
+
+export default function AIInsightPanel({ email }) {
+  if (!email.ai_processed_at) {
+    return (
+      <div className="ai-panel">
+        <div className="ai-panel-header">
+          <div className="ai-panel-header-icon">
+            <Sparkles size={14} />
+          </div>
+          <div className="ai-panel-header-title">AI Insight</div>
+        </div>
+        <p style={{ color: "var(--muted)", fontSize: 13, fontStyle: "italic" }}>
+          Not processed yet. Trigger a sync to analyse this email.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="ai-panel">
+      <div className="ai-panel-header">
+        <div className="ai-panel-header-icon">
+          <Sparkles size={14} />
+        </div>
+        <div className="ai-panel-header-title">AI Insight</div>
+      </div>
+
+      {email.ai_summary && (
+        <div className="ai-summary">{email.ai_summary}</div>
+      )}
+
+      {email.ai_action_needed && (
+        <div className="ai-action-badge">
+          <AlertCircle size={12} /> Action needed
+        </div>
+      )}
+
+      <div className="ai-metadata">
+        <div className="ai-metadata-row">
+          <span className="ai-metadata-label">Priority</span>
+          <span className="ai-metadata-value">
+            {titleCase(email.ai_priority || "normal")}
+          </span>
+        </div>
+        <div className="ai-metadata-row">
+          <span className="ai-metadata-label">Category</span>
+          <span className="ai-metadata-value">
+            {titleCase(email.ai_category || "other")}
+          </span>
+        </div>
+        <div className="ai-metadata-row">
+          <span className="ai-metadata-label">Sentiment</span>
+          <span className="ai-metadata-value">
+            {titleCase(email.ai_sentiment || "neutral")}
+          </span>
+        </div>
+        <div className="ai-metadata-row">
+          <span className="ai-metadata-label">Model</span>
+          <span
+            className="ai-metadata-value"
+            style={{ fontFamily: "var(--font-mono)", fontSize: 11 }}
+          >
+            {(email.ai_model_used || "").split("/").pop() || "—"}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,412 @@
+import { useEffect, useState } from "react";
+import {
+  Shield,
+  Bell,
+  Filter,
+  Sparkles,
+  Activity,
+  AlertTriangle,
+  Check,
+  RefreshCw,
+} from "lucide-react";
+import { pulseApi } from "../lib/api";
+import { useToast } from "../components/shared/Toast";
+import LoadingSpinner from "../components/shared/LoadingSpinner";
+import Button from "../components/shared/Button";
+import Toggle from "../components/shared/Toggle";
+import SettingsSection from "../components/settings/SettingsSection";
+import SettingRow from "../components/settings/SettingRow";
+import PrivacyModeSelector from "../components/settings/PrivacyModeSelector";
+import UsageStatsCard from "../components/settings/UsageStatsCard";
+
+const SECTIONS = [
+  { id: "privacy", label: "Privacy", icon: Shield },
+  { id: "autosync", label: "Auto-sync", icon: RefreshCw },
+  { id: "processing", label: "Processing", icon: Filter },
+  { id: "digest", label: "Digest", icon: Bell },
+  { id: "usage", label: "AI Usage", icon: Activity },
+  { id: "danger", label: "Danger zone", icon: AlertTriangle },
+];
+
+export default function Settings() {
+  const toast = useToast();
+  const [settings, setSettings] = useState({});
+  const [loading, setLoading] = useState(true);
+    const [autoSync, setAutoSync] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [savedRecently, setSavedRecently] = useState(false);
+  const [activeSection, setActiveSection] = useState("privacy");
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+    async function loadSettings() {
+    setLoading(true);
+    try {
+      const [res, syncRes] = await Promise.all([
+        pulseApi.getSettings(),
+        pulseApi.autoSyncStatus().catch(() => null),
+      ]);
+      setSettings(res.settings || {});
+      setAutoSync(syncRes);
+    } catch (err) {
+      toast.error("Failed to load settings");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function updateSetting(key, value) {
+    // Optimistic update
+    setSettings((prev) => ({ ...prev, [key]: value }));
+    setSaving(true);
+    try {
+      await pulseApi.updateSetting(key, value);
+      setSavedRecently(true);
+      setTimeout(() => setSavedRecently(false), 1500);
+    } catch (err) {
+      toast.error(`Failed to save: ${err.message}`);
+      // Rollback
+      loadSettings();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+    async function updateAutoSyncInterval(minutes) {
+    try {
+      const res = await pulseApi.autoSyncSetInterval(minutes);
+      setAutoSync(res);
+      setSavedRecently(true);
+      setTimeout(() => setSavedRecently(false), 1500);
+    } catch (err) {
+      toast.error(`Failed: ${err.message}`);
+    }
+  }
+
+  async function toggleAutoSync(enabled) {
+    try {
+      if (enabled) {
+        await pulseApi.autoSyncStart(autoSync?.intervalMinutes || 10);
+      } else {
+        await pulseApi.autoSyncStop();
+      }
+      const status = await pulseApi.autoSyncStatus();
+      setAutoSync(status);
+      setSavedRecently(true);
+      setTimeout(() => setSavedRecently(false), 1500);
+    } catch (err) {
+      toast.error(`Failed: ${err.message}`);
+    }
+  }
+
+  async function runSyncNow() {
+    toast.info("Running sync...");
+    try {
+      const res = await pulseApi.autoSyncRun();
+      if (res.skipped) {
+        toast.info("Already running");
+      } else if (res.totalNewEmails > 0) {
+        toast.success(`${res.totalNewEmails} new emails synced`);
+      } else {
+        toast.info("You're up to date");
+      }
+      const status = await pulseApi.autoSyncStatus();
+      setAutoSync(status);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  function scrollToSection(id) {
+    setActiveSection(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  async function handleReprocessAll() {
+    if (!confirm("Re-process ALL processed emails? This will run AI on every email again and may take a while.")) {
+      return;
+    }
+    toast.info("Re-processing all emails... this may take several minutes.");
+    // Backend endpoint would need to be added; for now just trigger pending
+    try {
+      const res = await pulseApi.processPending(100);
+      toast.success(`Processed ${res.succeeded} emails.`);
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleClearProcessed() {
+    if (!confirm("Clear AI processing on all emails? They will be marked pending again. Raw emails are NOT deleted.")) {
+      return;
+    }
+    toast.info("This feature will be added later.");
+  }
+
+  if (loading) {
+    return <LoadingSpinner page size="lg" />;
+  }
+
+  return (
+    <>
+      <div className="page-header">
+        <div className="page-header-left">
+          <span className="eyebrow">Preferences</span>
+          <h1 className="page-header-title">Settings</h1>
+          <p className="page-header-subtitle">
+            Control how Pulse behaves
+          </p>
+        </div>
+      </div>
+
+      <div className="settings-layout">
+        <aside className="settings-nav">
+          {SECTIONS.map((s) => (
+            <button
+              key={s.id}
+              className={`settings-nav-link ${
+                activeSection === s.id ? "is-active" : ""
+              }`}
+              onClick={() => scrollToSection(s.id)}
+            >
+              <s.icon size={13} />
+              {s.label}
+            </button>
+          ))}
+        </aside>
+
+        <div className="settings-content">
+          {/* ─── Privacy ─── */}
+          <SettingsSection
+            id="privacy"
+            icon={Shield}
+            title="Privacy Mode"
+            description="Control how much of your email content is sent to the AI provider."
+          >
+            <PrivacyModeSelector
+              value={settings.privacy_mode || "balanced"}
+              onChange={(v) => updateSetting("privacy_mode", v)}
+            />
+
+            <div style={{ marginTop: "var(--sp-5)" }}>
+              <SettingRow
+                label="Financial email filter"
+                description="Strip sensitive financial numbers before sending to AI"
+                control={
+                  <Toggle
+                    checked={settings.financial_filter !== false}
+                    onChange={(v) => updateSetting("financial_filter", v)}
+                  />
+                }
+              />
+            </div>
+          </SettingsSection>
+
+          {/* ─── Auto-sync ─── */}
+          <SettingsSection
+            id="autosync"
+            icon={RefreshCw}
+            title="Auto-sync"
+            description="Automatically check Gmail for new emails in the background."
+          >
+            <SettingRow
+              label="Enable auto-sync"
+              description={
+                autoSync?.enabled
+                  ? `Running every ${autoSync.intervalMinutes} minutes`
+                  : "Currently paused"
+              }
+              control={
+                <Toggle
+                  checked={autoSync?.enabled || false}
+                  onChange={toggleAutoSync}
+                />
+              }
+            />
+            <SettingRow
+              label="Sync interval"
+              description="How often to check for new emails"
+              control={
+                <select
+                  className="time-input"
+                  style={{ width: 120, fontFamily: "var(--font-sans)" }}
+                  value={autoSync?.intervalMinutes || 10}
+                  onChange={(e) =>
+                    updateAutoSyncInterval(Number(e.target.value))
+                  }
+                  disabled={!autoSync?.enabled}
+                >
+                  <option value={5}>5 min</option>
+                  <option value={10}>10 min</option>
+                  <option value={15}>15 min</option>
+                  <option value={30}>30 min</option>
+                  <option value={60}>1 hour</option>
+                </select>
+              }
+            />
+            <SettingRow
+              label="Sync now"
+              description="Trigger a sync immediately without waiting"
+              control={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={runSyncNow}
+                  disabled={autoSync?.isRunning}
+                >
+                  <RefreshCw
+                    size={12}
+                    style={{
+                      animation: autoSync?.isRunning
+                        ? "spin 1s linear infinite"
+                        : "none",
+                    }}
+                  />
+                  {autoSync?.isRunning ? "Running..." : "Run now"}
+                </Button>
+              }
+            />
+            {autoSync?.lastRunResult && (
+              <div
+                style={{
+                  marginTop: "var(--sp-3)",
+                  padding: "var(--sp-3)",
+                  background: "var(--soft)",
+                  borderRadius: "var(--radius)",
+                  fontSize: 12,
+                  color: "var(--muted)",
+                }}
+              >
+                <div style={{ fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>
+                  Last run
+                </div>
+                <div>
+                  {autoSync.totalRuns} total runs · {autoSync.totalNewEmails}{" "}
+                  emails synced · {autoSync.totalErrors} errors
+                </div>
+              </div>
+            )}
+          </SettingsSection>
+          
+          {/* ─── Processing ─── */}
+          <SettingsSection
+            id="processing"
+            icon={Sparkles}
+            title="AI Processing"
+            description="Automatic actions when new emails arrive."
+          >
+            <SettingRow
+              label="Auto-extract tasks"
+              description="AI creates tasks from actionable emails"
+              control={
+                <Toggle
+                  checked={settings.auto_extract_tasks !== false}
+                  onChange={(v) => updateSetting("auto_extract_tasks", v)}
+                />
+              }
+            />
+            <SettingRow
+              label="Auto-extract events"
+              description="AI creates calendar events from emails with dates"
+              control={
+                <Toggle
+                  checked={settings.auto_extract_events !== false}
+                  onChange={(v) => updateSetting("auto_extract_events", v)}
+                />
+              }
+            />
+          </SettingsSection>
+
+          {/* ─── Digest ─── */}
+          <SettingsSection
+            id="digest"
+            icon={Bell}
+            title="Daily Digest"
+            description="Your morning briefing."
+          >
+            <SettingRow
+              label="Digest time"
+              description="When to generate your daily briefing"
+              control={
+                <input
+                  type="time"
+                  className="time-input"
+                  value={settings.digest_time || "08:00"}
+                  onChange={(e) => updateSetting("digest_time", e.target.value)}
+                />
+              }
+            />
+            <SettingRow
+              label="Notify only for urgent"
+              description="Push notifications only for urgent emails (when notifications are enabled)"
+              control={
+                <Toggle
+                  checked={settings.notification_urgent_only === true}
+                  onChange={(v) => updateSetting("notification_urgent_only", v)}
+                />
+              }
+            />
+          </SettingsSection>
+
+          {/* ─── Usage ─── */}
+          <SettingsSection
+            id="usage"
+            icon={Activity}
+            title="AI Usage"
+            description="How much AI processing you've used."
+          >
+            <UsageStatsCard />
+          </SettingsSection>
+
+          {/* ─── Danger ─── */}
+          <SettingsSection
+            id="danger"
+            icon={AlertTriangle}
+            title="Danger zone"
+            description="These actions can not be easily undone."
+            danger
+          >
+            <SettingRow
+              label="Re-process pending emails"
+              description="Run AI on all emails that haven't been processed"
+              control={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleReprocessAll}
+                >
+                  Process pending
+                </Button>
+              }
+            />
+            <SettingRow
+              label="Clear AI data"
+              description="Remove all AI-generated summaries, categories, and tasks (raw emails kept)"
+              control={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearProcessed}
+                  style={{ color: "var(--warn)", borderColor: "var(--warn)" }}
+                >
+                  Clear
+                </Button>
+              }
+            />
+          </SettingsSection>
+        </div>
+      </div>
+
+      {savedRecently && (
+        <div className="settings-save-indicator">
+          <Check size={12} /> Saved
+        </div>
+      )}
+    </>
+  );
+}

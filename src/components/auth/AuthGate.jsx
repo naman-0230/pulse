@@ -1,0 +1,48 @@
+import { useEffect, useState } from "react";
+import { checkAuthStatus } from "../../lib/auth";
+import Login from "../../pages/Login";
+import Setup from "../../pages/Setup";
+import LoadingSpinner from "../shared/LoadingSpinner";
+
+export default function AuthGate({ children }) {
+  const [state, setState] = useState({ loading: true });
+
+  async function check() {
+    try {
+      const status = await checkAuthStatus();
+      setState({ loading: false, ...status });
+    } catch (err) {
+      setState({
+        loading: false,
+        authenticated: false,
+        setup: false,
+        error: err.message,
+      });
+    }
+  }
+
+  useEffect(() => {
+    check();
+  }, []);
+
+  if (state.loading) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  // No setup done yet → force setup
+  if (!state.setup || !state.totpVerified) {
+    return <Setup onSuccess={check} />;
+  }
+
+  // Setup done but no token → login
+  if (!state.authenticated) {
+    return <Login onSuccess={check} />;
+  }
+
+  // Authenticated → show app
+  return children;
+}

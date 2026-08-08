@@ -1,0 +1,143 @@
+/**
+ * API wrapper for Pulse backend
+ * Handles auth token, error handling, JSON parsing
+ */
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const TOKEN_KEY = "pulse_auth_token";
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token) {
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
+/**
+ * Core fetch wrapper
+ */
+async function request(path, options = {}) {
+  const {
+    method = "GET",
+    body,
+    headers = {},
+    ...rest
+  } = options;
+
+  const token = getToken();
+
+  const finalHeaders = {
+    "Content-Type": "application/json",
+    ...(token && { Authorization: `Bearer ${token}` }),
+    ...headers,
+  };
+
+  const config = {
+    method,
+    headers: finalHeaders,
+    ...rest,
+  };
+
+  if (body && method !== "GET") {
+    config.body = typeof body === "string" ? body : JSON.stringify(body);
+  }
+
+  const res = await fetch(`${API_URL}${path}`, config);
+
+  // Handle empty responses
+  const contentType = res.headers.get("content-type");
+  const isJson = contentType && contentType.includes("application/json");
+  const data = isJson ? await res.json() : await res.text();
+
+  if (!res.ok) {
+    // Auto-logout on token expiry
+    if (res.status === 401 && getToken()) {
+      setToken(null);
+      // Reload will trigger AuthGate to show login screen
+      window.location.reload();
+    }
+
+    const message = (isJson && data?.error) || `Request failed (${res.status})`;
+    const error = new Error(message);
+    error.status = res.status;
+    error.data = data;
+    throw error;
+  }
+
+  return data;
+}
+
+// ─── Convenience methods ──────────────────────────
+export const api = {
+  get: (path, options) => request(path, { ...options, method: "GET" }),
+  post: (path, body, options) =>
+    request(path, { ...options, method: "POST", body }),
+  patch: (path, body, options) =>
+    request(path, { ...options, method: "PATCH", body }),
+  put: (path, body, options) =>
+    request(path, { ...options, method: "PUT", body }),
+  delete: (path, options) => request(path, { ...options, method: "DELETE" }),
+};
+
+// ─── High-level API methods ──────────────────────────
+
+export const pulseApi = {
+  // Auth
+  authStatus: () => api.get("/auth/status"),
+  login: (password, totpCode, deviceLabel) =>
+    api.post("/auth/login", { password, totpCode, deviceLabel }),
+  logout: () => api.post("/auth/logout"),
+
+  // Accounts
+  listAccounts: () => api.get("/pulse/auth/accounts"),
+  connectAccountUrl: () => api.get("/pulse/auth/connect"),
+  disconnectAccount: (id) => api.delete(`/pulse/auth/accounts/${id}`),
+
+  // Emails
+  listEmails: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return api.get(`/pulse/emails${q ? `?${q}` : ""}`);
+  },
+  getEmail: (id) => api.get(`/pulse/emails/${id}`),
+  syncAll: (maxResults = 20) =>
+    api.post("/pulse/emails/sync-all", { maxResults }),
+  syncAccount: (accountId, maxResults = 20) =>
+    api.post(`/pulse/emails/sync/${accountId}`, { maxResults }),
+
+  // Processing
+  processEmail: (id) => api.post(`/pulse/process/email/${id}`),
+  processPending: (limit = 20) => api.post("/pulse/process/pending", { limit }),
+  processStats: (days = 7) => api.get(`/pulse/process/stats?days=${days}`),
+
+  // Digest
+  todayDigest: () => api.get("/pulse/digest/today"),
+  digestByDate: (date) => api.get(`/pulse/digest/${date}`),
+  regenerateDigest: (date) => api.post("/pulse/digest/regenerate", { date }),
+  listDigests: (limit = 14) => api.get(`/pulse/digest?limit=${limit}`),
+
+  // Bridge to Daybook
+  pushToDaybook: (emailId) => api.post(`/pulse/bridge/push/${emailId}`),
+  pushAllToDaybook: (limit = 50) =>
+    api.post("/pulse/bridge/push-all", { limit }),
+
+    // Settings
+  getSettings: () => api.get("/pulse/settings"),
+  updateSetting: (key, value) =>
+    api.patch(`/pulse/settings/${key}`, { value }),
+  bulkUpdateSettings: (settings) =>
+    api.put("/pulse/settings", { settings }),
+
+    // Auto-sync
+  autoSyncStatus: () => api.get("/pulse/autosync/status"),
+  autoSyncRun: () => api.post("/pulse/autosync/run"),
+  autoSyncStart: (intervalMinutes) =>
+    api.post("/pulse/autosync/start", { intervalMinutes }),
+  autoSyncStop: () => api.post("/pulse/autosync/stop"),
+  autoSyncSetInterval: (intervalMinutes) =>
+    api.patch("/pulse/autosync/interval", { intervalMinutes }),
+};

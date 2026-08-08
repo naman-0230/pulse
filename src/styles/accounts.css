@@ -1,0 +1,283 @@
+/* ================================================================
+   PULSE — Accounts
+   ================================================================ */
+
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--sp-4);
+  margin-top: var(--sp-2);
+}
+
+/* ─── Account Card ─── */
+.account-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-5);
+  transition: all var(--t-med);
+  animation: fadeInUp var(--t-med) both;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  position: relative;
+  overflow: hidden;
+}
+.account-card:hover {
+  border-color: var(--muted-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.account-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.account-provider-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.account-info {
+  flex: 1;
+  min-width: 0;
+}
+.account-email {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-provider {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: capitalize;
+  margin-top: 2px;
+}
+
+.account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.account-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.account-status.is-active {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.account-status.is-active .account-status-dot {
+  background: var(--success);
+  animation: pulse 2s ease-in-out infinite;
+}
+.account-status.is-inactive {
+  background: var(--soft);
+  color: var(--muted);
+}
+.account-status.is-inactive .account-status-dot {
+  background: var(--muted);
+}
+
+.account-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--soft-line);
+  border-bottom: 1px solid var(--soft-line);
+}
+.account-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.account-meta-label {
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.account-meta-value {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.account-meta-value.is-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.account-actions {
+  display: flex;
+  gap: var(--sp-2);
+  margin-top: auto;
+}
+
+/* ─── Add Account Card ─── */
+.add-account-card {
+  background: var(--paper);
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  cursor: pointer;
+  transition: all var(--t-med);
+  min-height: 220px;
+  color: var(--muted);
+  text-align: center;
+  animation: fadeInUp var(--t-med) both;
+}
+.add-account-card:hover {
+  border-color: var(--accent-strong);
+  color: var(--ink);
+  background: var(--soft);
+  transform: translateY(-2px);
+}
+.add-account-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--t-med);
+}
+.add-account-card:hover .add-account-icon {
+  transform: scale(1.1);
+}
+.add-account-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.add-account-desc {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 240px;
+  line-height: 1.5;
+}
+
+/* ─── Confirm Dialog ─── */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  animation: fadeIn 150ms;
+}
+
+.confirm-dialog {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+  max-width: 400px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: scaleIn 200ms;
+}
+.confirm-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--warn-soft);
+  color: var(--warn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--sp-3);
+}
+.confirm-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: var(--sp-2);
+}
+.confirm-message {
+  color: var(--ink-3);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: var(--sp-4);
+}
+.confirm-actions {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+}
+
+/* ─── Header row ─── */
+.accounts-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: var(--sp-4);
+  flex-wrap: wrap;
+}
+.accounts-summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.accounts-summary-value {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+}
+.accounts-summary-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-weight: 600;
+}
+.accounts-summary-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--line);
+}
+
+@media (max-width: 600px) {
+  .accounts-grid {
+    grid-template-columns: 1fr;
+  }
+  .account-meta {
+    grid-template-columns: 1fr;
+  }
+}
