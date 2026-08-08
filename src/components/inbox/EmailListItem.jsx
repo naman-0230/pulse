@@ -80,11 +80,22 @@ export default function EmailListItem({
             />
           )}
                     {email.is_automated && (
-            <Bot
-              size={12}
-              style={{ color: "var(--muted-2)" }}
+            <span
               title="Automated sender"
-            />
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 18,
+                height: 18,
+                borderRadius: 4,
+                background: "var(--soft)",
+                color: "var(--muted)",
+                border: "1px solid var(--soft-line)",
+              }}
+            >
+              <Bot size={11} />
+            </span>
           )}
           {priority !== "normal" && (
             <StatusPill tone={priority}>{priority}</StatusPill>
