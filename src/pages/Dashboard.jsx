@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useCachedFetch } from "../hooks/useCachedFetch";
+import { invalidateThreads, invalidateDashboard } from "../lib/cache";
 import { Link } from "react-router-dom";
 import { RefreshCw, ArrowRight } from "lucide-react";
 import { pulseApi } from "../lib/api";
@@ -20,43 +22,37 @@ function greeting() {
 
 export default function Dashboard() {
   const toast = useToast();
-  const [digest, setDigest] = useState(null);
-  const [urgent, setUrgent] = useState([]);
-  const [recent, setRecent] = useState([]);
-  const [stats, setStats] = useState({});
-  const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [digestRes, urgentRes, recentRes, statsRes] = await Promise.all([
-        pulseApi.todayDigest().catch(() => null),
-        pulseApi.listEmails({ priority: "urgent", limit: 5 }).catch(() => ({ emails: [] })),
-        pulseApi.listEmails({ limit: 8 }).catch(() => ({ emails: [] })),
-        pulseApi.processStats(7).catch(() => ({ emails: {}, stats: [] })),
-      ]);
+  const { data: digest, loading: loadingDigest } = useCachedFetch(
+    "dashboard:digest:today",
+    () => pulseApi.todayDigest()
+  );
 
-      setDigest(digestRes);
-      setUrgent(urgentRes.emails || []);
-      setRecent(recentRes.emails || []);
-      setStats({
-        total: statsRes.emails?.total || 0,
-        processed: statsRes.emails?.processed || 0,
-        pending: statsRes.emails?.pending || 0,
-        urgent: urgentRes.emails?.length || 0,
-      });
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load dashboard");
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
+  const { data: urgentData, loading: loadingUrgent } = useCachedFetch(
+    "dashboard:urgent",
+    () => pulseApi.listEmails({ priority: "urgent", limit: 5 })
+  );
 
-  useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+  const { data: recentData, loading: loadingRecent } = useCachedFetch(
+    "dashboard:recent",
+    () => pulseApi.listEmails({ limit: 8 })
+  );
+
+  const { data: statsRes, loading: loadingStats } = useCachedFetch(
+    "dashboard:stats",
+    () => pulseApi.processStats(7)
+  );
+
+  const urgent = urgentData?.emails || [];
+  const recent = recentData?.emails || [];
+  const stats = {
+    total: statsRes?.emails?.total || 0,
+    processed: statsRes?.emails?.processed || 0,
+    pending: statsRes?.emails?.pending || 0,
+    urgent: urgent.length,
+  };
+  const loading = loadingDigest || loadingUrgent || loadingRecent || loadingStats;
 
   async function handleSync() {
     setSyncing(true);
@@ -67,30 +63,16 @@ export default function Dashboard() {
         0
       );
 
-      // Check pending count (includes older unprocessed)
-const currentStats = await pulseApi.processStats(7);
-const pendingCount = currentStats.emails?.pending || 0;
-
-if (newCount > 0 || pendingCount > 0) {
-  const totalToProcess = pendingCount;
-  toast.info(
-    newCount > 0
-      ? `Synced ${newCount} new. Processing ${totalToProcess} email${totalToProcess === 1 ? "" : "s"}...`
-      : `Processing ${totalToProcess} pending email${totalToProcess === 1 ? "" : "s"}...`
-  );
-
-  // Process ALL pending (new + old)
-  await pulseApi.processPending(Math.min(totalToProcess, 50));
-
-  // Regenerate digest
-  await pulseApi.regenerateDigest();
-
-  toast.success(`Done. ${totalToProcess} email${totalToProcess === 1 ? "" : "s"} processed.`);
-} else {
-  toast.info("You're up to date. Nothing to process.");
-}
-
-      await loadAll();
+      if (newCount > 0) {
+        toast.info(`Synced ${newCount} new. Processing...`);
+        await pulseApi.processPending(newCount);
+        await pulseApi.regenerateDigest();
+        toast.success(`Ready. ${newCount} new email${newCount === 1 ? "" : "s"} processed.`);
+        invalidateThreads();
+        invalidateDashboard();
+      } else {
+        toast.info("You're up to date. No new emails.");
+      }
     } catch (err) {
       console.error(err);
       toast.error(`Sync failed: ${err.message}`);

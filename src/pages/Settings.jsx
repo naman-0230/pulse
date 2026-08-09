@@ -10,6 +10,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { pulseApi } from "../lib/api";
+import { invalidateSettings } from "../lib/cache";
 import { useToast } from "../components/shared/Toast";
 import LoadingSpinner from "../components/shared/LoadingSpinner";
 import Button from "../components/shared/Button";
@@ -292,7 +293,7 @@ export default function Settings() {
               </div>
             )}
           </SettingsSection>
-          
+
           {/* ─── Processing ─── */}
           <SettingsSection
             id="processing"

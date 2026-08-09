@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
+import { useCachedFetch } from "../hooks/useCachedFetch";
+import { invalidateAccounts, invalidateThreads } from "../lib/cache";
 import { RefreshCw } from "lucide-react";
 import { pulseApi } from "../lib/api";
 import { useToast } from "../components/shared/Toast";
@@ -12,37 +14,23 @@ import { Mail } from "lucide-react";
 
 export default function Accounts() {
   const toast = useToast();
-  const [accounts, setAccounts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [syncingAll, setSyncingAll] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await pulseApi.listAccounts();
-      setAccounts(res.accounts || []);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load accounts");
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
+  const { data: accountsData, loading, refetch } = useCachedFetch(
+    "accounts:list",
+    () => pulseApi.listAccounts()
+  );
+  const accounts = accountsData?.accounts || [];
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  // Poll while a new account may be connecting in a popup
   useEffect(() => {
     if (!connecting) return;
     const interval = setInterval(async () => {
       try {
         const res = await pulseApi.listAccounts();
         if ((res.accounts || []).length !== accounts.length) {
-          setAccounts(res.accounts || []);
+          invalidateAccounts();
           setConnecting(false);
           toast.success("Account connected");
         }
@@ -81,10 +69,11 @@ export default function Accounts() {
         toast.success(
           `${newCount} new email${newCount === 1 ? "" : "s"} synced`
         );
+        invalidateThreads();
       } else {
         toast.info("No new emails");
       }
-      await load();
+      invalidateAccounts();
     } catch (err) {
       toast.error(`Sync failed: ${err.message}`);
     }
@@ -104,7 +93,8 @@ export default function Accounts() {
       } else {
         toast.info("You're up to date on all accounts");
       }
-      await load();
+            invalidateAccounts();
+      invalidateThreads();
     } catch (err) {
       toast.error(`Sync all failed: ${err.message}`);
     } finally {
@@ -117,7 +107,7 @@ export default function Accounts() {
     try {
       await pulseApi.disconnectAccount(account.id);
       toast.success(`${account.email_address} disconnected`);
-      await load();
+           invalidateAccounts();
     } catch (err) {
       toast.error(`Disconnect failed: ${err.message}`);
     }

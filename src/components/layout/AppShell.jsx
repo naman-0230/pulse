@@ -3,10 +3,21 @@ import { useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import MobileTopBar from "./MobileTopBar";
 import MobileBottomNav from "./MobileBottomNav";
+import { useScrollRestore } from "../../hooks/useScrollRestore";
 
 export default function AppShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+
+  // Close sidebar when route changes
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  useScrollRestore();
 
   // Close sidebar when route changes
   useEffect(() => {

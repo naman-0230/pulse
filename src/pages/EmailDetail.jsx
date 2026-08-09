@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
+import { useCachedFetch } from "../hooks/useCachedFetch";
+import { invalidateEmail, invalidateThreads } from "../lib/cache";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { api, pulseApi } from "../lib/api";
@@ -18,38 +20,23 @@ export default function EmailDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const [email, setEmail] = useState(null);
-  const [attachments, setAttachments] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [pushing, setPushing] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await pulseApi.getEmail(id);
-      setEmail(res.email);
-      // Attachments come as a separate query — for now we read from email if backend joins them,
-      // else attempt a lightweight fetch (backend endpoint could be added later)
-      setAttachments(res.email?.attachments || []);
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load email");
-    } finally {
-      setLoading(false);
-    }
-  }, [id, toast]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data, loading } = useCachedFetch(
+    `email:${id}`,
+    () => pulseApi.getEmail(id)
+  );
+  const email = data?.email;
+  const attachments = email?.attachments || [];
 
   async function handleReprocess() {
     setReprocessing(true);
     try {
       await api.post(`/pulse/process/reprocess/${id}`);
       toast.success("Re-processed successfully");
-      await load();
+      invalidateEmail(id);
+      invalidateThreads();
     } catch (err) {
       toast.error(`Re-process failed: ${err.message}`);
     } finally {
@@ -70,7 +57,8 @@ export default function EmailDetail() {
       } else {
         toast.info("Nothing new to push (already linked).");
       }
-      await load();
+      invalidateEmail(id);
+      invalidateThreads();
     } catch (err) {
       toast.error(`Push failed: ${err.message}`);
     } finally {

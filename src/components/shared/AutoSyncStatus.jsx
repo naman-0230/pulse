@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { RefreshCw, Pause, Play } from "lucide-react";
 import { pulseApi } from "../../lib/api";
 import { relativeTime } from "../../lib/utils";
+import { invalidateThreads, invalidateDashboard } from "../../lib/cache";
 
 export default function AutoSyncStatus({ compact = false }) {
   const [status, setStatus] = useState(null);
@@ -22,6 +23,16 @@ export default function AutoSyncStatus({ compact = false }) {
   async function load() {
     try {
       const s = await pulseApi.autoSyncStatus();
+      // If lastRunAt changed AND new emails were synced → invalidate cache
+      if (
+        status?.lastRunAt &&
+        s.lastRunAt &&
+        s.lastRunAt !== status.lastRunAt &&
+        (s.lastRunResult?.totalNewEmails || 0) > 0
+      ) {
+        invalidateThreads();
+        invalidateDashboard();
+      }
       setStatus(s);
     } catch {
       // silent

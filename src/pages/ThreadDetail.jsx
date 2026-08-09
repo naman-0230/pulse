@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useEffect } from "react";
+import { useCachedFetch } from "../hooks/useCachedFetch";
+import { invalidateThread } from "../lib/cache";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ChevronDown, ChevronRight, RefreshCw, Send } from "lucide-react";
 import { pulseApi } from "../lib/api";
@@ -16,35 +18,26 @@ import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
 export default function ThreadDetail() {
   const { id } = useParams();
   const toast = useToast();
-  const [thread, setThread] = useState(null);
-  const [emails, setEmails] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState({});
   const [regenerating, setRegenerating] = useState(false);
   const [pushing, setPushing] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await pulseApi.getThread(id);
-      setThread(res.thread);
-      setEmails(res.emails || []);
-      // Expand latest email by default
-      const latest = res.emails?.[res.emails.length - 1];
-      if (latest) {
-        setExpanded({ [latest.id]: true });
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to load thread");
-    } finally {
-      setLoading(false);
-    }
-  }, [id, toast]);
+  const { data, loading } = useCachedFetch(
+    `thread:${id}`,
+    () => pulseApi.getThread(id)
+  );
 
+  const thread = data?.thread;
+  const emails = data?.emails || [];
+
+  // Auto-expand latest email when emails load
   useEffect(() => {
-    load();
-  }, [load]);
+    if (emails.length > 0 && Object.keys(expanded).length === 0) {
+      const latest = emails[emails.length - 1];
+      setExpanded({ [latest.id]: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emails.length]);
 
   function toggleEmail(emailId) {
     setExpanded((prev) => ({ ...prev, [emailId]: !prev[emailId] }));
@@ -55,7 +48,7 @@ export default function ThreadDetail() {
     try {
       await pulseApi.regenerateThread(id);
       toast.success("Thread summary regenerated");
-      await load();
+      invalidateThread(id);
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -73,6 +66,7 @@ export default function ThreadDetail() {
         (res.createdTasks?.length || 0) + (res.createdEvents?.length || 0);
       if (total > 0) {
         toast.success(`Created ${total} item${total === 1 ? "" : "s"} in Daybook`);
+        invalidateThread(id);
       } else {
         toast.info("Nothing new to push");
       }

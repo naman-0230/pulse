@@ -1,4 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
+import { useCachedFetch } from "../hooks/useCachedFetch";
+import { invalidateThreads, invalidateAccounts } from "../lib/cache";
 import { useSearchParams } from "react-router-dom";
 import { RefreshCw, Archive, ListTodo, X } from "lucide-react";
 import { pulseApi } from "../lib/api";
@@ -9,7 +11,7 @@ import InboxList from "../components/inbox/InboxList";
 import ThreadListItem from "../components/inbox/ThreadListItem";
 import EmptyState from "../components/shared/EmptyState";
 
-const PAGE_SIZE = 25;
+
 
 export default function Inbox() {
   const toast = useToast();
@@ -22,17 +24,9 @@ export default function Inbox() {
   const sort = searchParams.get("sort") || "date-desc";
   const search = searchParams.get("q") || "";
 
-  // Local state
-  const [emails, setEmails] = useState([]);
-  const [accounts, setAccounts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [syncing, setSyncing] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
-  const [offset, setOffset] = useState(0);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
-  // Helpers to update URL params
   function updateParam(key, value) {
     const next = new URLSearchParams(searchParams);
     if (value == null || value === "") {
@@ -41,76 +35,58 @@ export default function Inbox() {
       next.set(key, value);
     }
     setSearchParams(next);
-    setOffset(0);
     setSelectedIds(new Set());
   }
 
-  const loadEmails = useCallback(
-    async (append = false) => {
-      const isFirstPage = !append;
-      if (isFirstPage) setLoading(true);
-      else setLoadingMore(true);
+  // Cache key based on filters (search is client-side so not in key)
+  const cacheKey = `threads:${priority || "all"}:${category || "all"}:${accountId || "all"}`;
 
-      try {
-        const params = {
-          limit: PAGE_SIZE,
-          offset: append ? offset : 0,
-        };
-        if (priority) params.priority = priority;
-        if (category) params.category = category;
-        if (accountId) params.accountId = accountId;
+  const fetchThreads = useCallback(async () => {
+    const params = { limit: 100 };
+    if (priority) params.priority = priority;
+    if (category) params.category = category;
+    if (accountId) params.accountId = accountId;
+    return pulseApi.listThreads(params);
+  }, [priority, category, accountId]);
 
-        const res = await pulseApi.listThreads(params);
-        let rows = res.threads || [];
+  const {
+    data: threadsData,
+    loading,
+    refetch: refetchThreads,
+  } = useCachedFetch(cacheKey, fetchThreads);
 
-        // Client-side search on thread level
-        if (search) {
-          const q = search.toLowerCase();
-          rows = rows.filter(
-            (t) =>
-              t.subject?.toLowerCase().includes(q) ||
-              t.latest_from_name?.toLowerCase().includes(q) ||
-              t.latest_from_email?.toLowerCase().includes(q) ||
-              t.ai_summary?.toLowerCase().includes(q) ||
-              t.latest_ai_summary?.toLowerCase().includes(q)
-          );
-        }
+  // Client-side search + sort applied to cached data
+  const emails = useMemo(() => {
+    let rows = threadsData?.threads || [];
+    if (search) {
+      const q = search.toLowerCase();
+      rows = rows.filter(
+        (t) =>
+          t.subject?.toLowerCase().includes(q) ||
+          t.latest_from_name?.toLowerCase().includes(q) ||
+          t.latest_from_email?.toLowerCase().includes(q) ||
+          t.ai_summary?.toLowerCase().includes(q) ||
+          t.latest_ai_summary?.toLowerCase().includes(q)
+      );
+    }
+    if (sort === "priority") {
+      const rank = { urgent: 1, high: 2, normal: 3, low: 4, promotional: 5 };
+      rows = [...rows].sort(
+        (a, b) => (rank[a.ai_priority] || 3) - (rank[b.ai_priority] || 3)
+      );
+    } else if (sort === "date-asc") {
+      rows = [...rows].sort(
+        (a, b) => new Date(a.last_email_at) - new Date(b.last_email_at)
+      );
+    }
+    return rows;
+  }, [threadsData, search, sort]);
 
-        if (sort === "priority") {
-          const rank = { urgent: 1, high: 2, normal: 3, low: 4, promotional: 5 };
-          rows.sort((a, b) => (rank[a.ai_priority] || 3) - (rank[b.ai_priority] || 3));
-        } else if (sort === "date-asc") {
-          rows.sort((a, b) => new Date(a.last_email_at) - new Date(b.last_email_at));
-        }
-
-        setEmails((prev) => (append ? [...prev, ...rows] : rows));
-        setHasMore(rows.length === PAGE_SIZE);
-        if (append) setOffset(offset + PAGE_SIZE);
-        else setOffset(PAGE_SIZE);
-      } catch (err) {
-        console.error(err);
-        toast.error("Failed to load threads");
-      } finally {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    },
-    [priority, category, accountId, sort, search, offset, toast]
+  const { data: accountsData } = useCachedFetch(
+    "accounts:list",
+    () => pulseApi.listAccounts()
   );
-
-  // Load accounts once
-  useEffect(() => {
-    pulseApi
-      .listAccounts()
-      .then((res) => setAccounts(res.accounts || []))
-      .catch(() => {});
-  }, []);
-
-  // Reload when filters change
-  useEffect(() => {
-    loadEmails(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [priority, category, accountId, sort, search]);
+  const accounts = accountsData?.accounts || [];
 
   function toggleSelect(id) {
     setSelectedIds((prev) => {
@@ -140,6 +116,7 @@ export default function Inbox() {
     }
     if (created > 0) {
       toast.success(`Created ${created} task${created === 1 ? "" : "s"} in Daybook.`);
+      invalidateThreads(); // refresh to show linked status
     } else {
       toast.info("Nothing new to push (already linked).");
     }
@@ -158,10 +135,10 @@ export default function Inbox() {
       if (newCount > 0) {
         await pulseApi.processPending(newCount);
         toast.success(`${newCount} new email${newCount === 1 ? "" : "s"} synced.`);
+        invalidateThreads(); // triggers auto-refetch
       } else {
         toast.info("You're up to date.");
       }
-      await loadEmails(false);
     } catch (err) {
       toast.error(`Sync failed: ${err.message}`);
     } finally {
@@ -259,29 +236,16 @@ export default function Inbox() {
           description="Try adjusting your filters or sync your inbox to fetch new emails."
         />
       ) : (
-        <>
-          <div className="inbox-list stagger">
-            {emails.map((thread) => (
-              <ThreadListItem
-                key={thread.id}
-                thread={thread}
-                selected={selectedIds.has(thread.id)}
-                onSelect={toggleSelect}
-              />
-            ))}
-          </div>
-          {hasMore && (
-            <div className="load-more-row">
-              <Button
-                variant="outline"
-                onClick={() => loadEmails(true)}
-                disabled={loadingMore}
-              >
-                {loadingMore ? "Loading..." : "Load more"}
-              </Button>
-            </div>
-          )}
-        </>
+        <div className="inbox-list stagger">
+          {emails.map((thread) => (
+            <ThreadListItem
+              key={thread.id}
+              thread={thread}
+              selected={selectedIds.has(thread.id)}
+              onSelect={toggleSelect}
+            />
+          ))}
+        </div>
       )}
     </>
   );
