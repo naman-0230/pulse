@@ -1,0 +1,336 @@
+import { useEffect, useState, useCallback } from "react";
+import { useParams, Link } from "react-router-dom";
+import { ArrowLeft, ChevronDown, ChevronRight, RefreshCw, Send } from "lucide-react";
+import { pulseApi } from "../lib/api";
+import { useToast } from "../components/shared/Toast";
+import LoadingSpinner from "../components/shared/LoadingSpinner";
+import EmptyState from "../components/shared/EmptyState";
+import Button from "../components/shared/Button";
+import Avatar from "../components/shared/Avatar";
+import StatusPill from "../components/shared/StatusPill";
+import AIInsightPanel from "../components/email/AIInsightPanel";
+import ExtractedTasks from "../components/email/ExtractedTasks";
+import ExtractedEvents from "../components/email/ExtractedEvents";
+import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
+
+export default function ThreadDetail() {
+  const { id } = useParams();
+  const toast = useToast();
+  const [thread, setThread] = useState(null);
+  const [emails, setEmails] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState({});
+  const [regenerating, setRegenerating] = useState(false);
+  const [pushing, setPushing] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await pulseApi.getThread(id);
+      setThread(res.thread);
+      setEmails(res.emails || []);
+      // Expand latest email by default
+      const latest = res.emails?.[res.emails.length - 1];
+      if (latest) {
+        setExpanded({ [latest.id]: true });
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to load thread");
+    } finally {
+      setLoading(false);
+    }
+  }, [id, toast]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function toggleEmail(emailId) {
+    setExpanded((prev) => ({ ...prev, [emailId]: !prev[emailId] }));
+  }
+
+  async function handleRegenerate() {
+    setRegenerating(true);
+    try {
+      await pulseApi.regenerateThread(id);
+      toast.success("Thread summary regenerated");
+      await load();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setRegenerating(false);
+    }
+  }
+
+  async function handlePushLatestToDaybook() {
+    if (!emails.length) return;
+    const latest = emails[emails.length - 1];
+    setPushing(true);
+    try {
+      const res = await pulseApi.pushToDaybook(latest.id);
+      const total =
+        (res.createdTasks?.length || 0) + (res.createdEvents?.length || 0);
+      if (total > 0) {
+        toast.success(`Created ${total} item${total === 1 ? "" : "s"} in Daybook`);
+      } else {
+        toast.info("Nothing new to push");
+      }
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setPushing(false);
+    }
+  }
+
+  if (loading) return <LoadingSpinner page size="lg" />;
+  if (!thread) return <EmptyState title="Thread not found" />;
+
+  return (
+    <>
+      <Link to="/inbox" className="email-back-link">
+        <ArrowLeft size={13} /> Back to inbox
+      </Link>
+
+      <div className="email-action-bar">
+        <div className="email-action-bar-left">
+          <Button
+            variant="accent"
+            size="sm"
+            onClick={handlePushLatestToDaybook}
+            disabled={pushing}
+          >
+            <Send size={13} />
+            {pushing ? "Pushing..." : "Push latest to Daybook"}
+          </Button>
+        </div>
+        <div className="email-action-bar-right">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleRegenerate}
+            disabled={regenerating}
+          >
+            <RefreshCw
+              size={13}
+              style={{
+                animation: regenerating ? "spin 1s linear infinite" : "none",
+              }}
+            />
+            Regenerate summary
+          </Button>
+        </div>
+      </div>
+
+      <div className="email-detail-layout">
+        <div>
+          {/* Thread header card */}
+          <div className="email-header-card">
+            <div className="email-header-top">
+              <div style={{ flex: 1 }}>
+                <div className="email-header-from">
+                  <span className="email-header-from-name">
+                    {thread.participants?.length || 0} participant
+                    {thread.participants?.length === 1 ? "" : "s"}
+                  </span>
+                  <span className="email-header-from-email">
+                    · {thread.message_count} message
+                    {thread.message_count === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <div className="email-header-to" style={{ marginTop: 4 }}>
+                  {thread.participants?.slice(0, 3).join(", ")}
+                  {thread.participants?.length > 3 &&
+                    ` +${thread.participants.length - 3}`}
+                </div>
+              </div>
+              <div className="email-header-time" title={formatDateTime(thread.last_email_at)}>
+                {relativeTime(thread.last_email_at)}
+              </div>
+            </div>
+
+            <h1 className="email-header-subject">
+              {thread.subject || "(no subject)"}
+            </h1>
+
+            <div className="email-header-badges">
+              {thread.ai_priority !== "normal" && thread.ai_priority && (
+                <StatusPill tone={thread.ai_priority}>{thread.ai_priority}</StatusPill>
+              )}
+              {thread.ai_category && (
+                <StatusPill tone="accent">{thread.ai_category}</StatusPill>
+              )}
+              {thread.ai_action_needed && (
+                <StatusPill tone="high">Action needed</StatusPill>
+              )}
+              {thread.has_attachments && (
+                <StatusPill tone="normal">Attachments</StatusPill>
+              )}
+            </div>
+          </div>
+
+          <div style={{ height: "var(--sp-4)" }} />
+
+          {/* Individual messages */}
+          <div className="email-body-card">
+            <div style={{ marginBottom: "var(--sp-4)", fontFamily: "var(--font-serif)", fontSize: 16, color: "var(--ink)" }}>
+              Conversation ({emails.length})
+            </div>
+
+            {emails.map((email, i) => (
+              <div
+                key={email.id}
+                style={{
+                  marginBottom: "var(--sp-3)",
+                  borderRadius: "var(--radius)",
+                  border: "1px solid var(--soft-line)",
+                  overflow: "hidden",
+                }}
+              >
+                {/* Message header (clickable to expand/collapse) */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "var(--sp-3)",
+                    padding: "var(--sp-3)",
+                    background: expanded[email.id] ? "var(--soft)" : "transparent",
+                    cursor: "pointer",
+                    transition: "background var(--t-fast)",
+                  }}
+                  onClick={() => toggleEmail(email.id)}
+                >
+                  <Avatar name={email.from_name} email={email.from_email} size="sm" />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
+                      <strong style={{ fontSize: 13, color: "var(--ink)" }}>
+                        {email.from_name || email.from_email}
+                      </strong>
+                      <span style={{ fontSize: 11, color: "var(--muted)" }}>
+                        {relativeTime(email.received_at)}
+                      </span>
+                    </div>
+                    {!expanded[email.id] && email.ai_summary && (
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "var(--muted)",
+                          marginTop: 2,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {email.ai_summary}
+                      </div>
+                    )}
+                  </div>
+                  {expanded[email.id] ? (
+                    <ChevronDown size={16} style={{ color: "var(--muted)" }} />
+                  ) : (
+                    <ChevronRight size={16} style={{ color: "var(--muted)" }} />
+                  )}
+                </div>
+
+                {/* Message body (expanded) */}
+                {expanded[email.id] && (
+                  <div style={{ padding: "var(--sp-4)", borderTop: "1px solid var(--soft-line)" }}>
+                    {email.ai_summary && (
+                      <div
+                        style={{
+                          background: "var(--soft)",
+                          padding: "10px 14px",
+                          borderRadius: "var(--radius-sm)",
+                          fontSize: 12,
+                          color: "var(--ink-2)",
+                          marginBottom: "var(--sp-3)",
+                          fontStyle: "italic",
+                        }}
+                      >
+                        {email.ai_summary}
+                      </div>
+                    )}
+                    <div
+                      style={{
+                        fontSize: 13,
+                        lineHeight: 1.6,
+                        color: "var(--ink-2)",
+                        whiteSpace: "pre-wrap",
+                        wordBreak: "break-word",
+                      }}
+                    >
+                      {email.body_cleaned || email.body_text || email.snippet}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="email-side-column">
+          {/* Thread-level AI Insight */}
+          <div className="ai-panel">
+            <div className="ai-panel-header">
+              <div className="ai-panel-header-icon">✨</div>
+              <div className="ai-panel-header-title">Thread Insight</div>
+            </div>
+            {thread.ai_summary ? (
+              <div className="ai-summary">{thread.ai_summary}</div>
+            ) : (
+              <div style={{ color: "var(--muted)", fontSize: 13, fontStyle: "italic" }}>
+                Regenerate to get a thread summary.
+              </div>
+            )}
+            {thread.ai_action_needed && (
+              <div className="ai-action-badge">Action needed</div>
+            )}
+            <div className="ai-metadata">
+              <div className="ai-metadata-row">
+                <span className="ai-metadata-label">Priority</span>
+                <span className="ai-metadata-value">
+                  {titleCase(thread.ai_priority || "normal")}
+                </span>
+              </div>
+              <div className="ai-metadata-row">
+                <span className="ai-metadata-label">Category</span>
+                <span className="ai-metadata-value">
+                  {titleCase(thread.ai_category || "other")}
+                </span>
+              </div>
+              <div className="ai-metadata-row">
+                <span className="ai-metadata-label">Messages</span>
+                <span className="ai-metadata-value">{thread.message_count}</span>
+              </div>
+              <div className="ai-metadata-row">
+                <span className="ai-metadata-label">Unread</span>
+                <span className="ai-metadata-value">{thread.unread_count}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Aggregated tasks + events */}
+          {emails.length > 0 && (
+            <>
+              <ExtractedTasks
+                email={{
+                  extracted_tasks: thread.all_tasks || [],
+                  linked_task_ids: [],
+                }}
+                onPushAll={handlePushLatestToDaybook}
+                pushing={pushing}
+              />
+              <ExtractedEvents
+                email={{
+                  extracted_events: thread.all_events || [],
+                  linked_event_ids: [],
+                }}
+              />
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

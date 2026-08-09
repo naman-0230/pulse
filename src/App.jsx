@@ -10,6 +10,7 @@ import Inbox from "./pages/Inbox";
 import EmailDetail from "./pages/EmailDetail";
 import Accounts from "./pages/Accounts";
 import Settings from "./pages/Settings";
+import ThreadDetail from "./pages/ThreadDetail";
 import { initTheme } from "./lib/theme";
 
 function AnimatedRoutes() {
@@ -20,6 +21,14 @@ function AnimatedRoutes() {
         <Route path="/" element={<PageTransition><Dashboard /></PageTransition>} />
         <Route path="/inbox" element={<PageTransition><Inbox /></PageTransition>} />
         <Route path="/email/:id" element={<PageTransition><EmailDetail /></PageTransition>} />
+                <Route
+          path="/thread/:id"
+          element={
+            <PageTransition>
+              <ThreadDetail />
+            </PageTransition>
+          }
+        />
         <Route path="/accounts" element={<PageTransition><Accounts /></PageTransition>} />
         <Route path="/settings" element={<PageTransition><Settings /></PageTransition>} />
       </Routes>

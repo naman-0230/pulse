@@ -140,4 +140,14 @@ export const pulseApi = {
   autoSyncStop: () => api.post("/pulse/autosync/stop"),
   autoSyncSetInterval: (intervalMinutes) =>
     api.patch("/pulse/autosync/interval", { intervalMinutes }),
+
+    // Threads
+  listThreads: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return api.get(`/pulse/threads${q ? `?${q}` : ""}`);
+  },
+  getThread: (id) => api.get(`/pulse/threads/${id}`),
+  regenerateThread: (id) => api.post(`/pulse/threads/${id}/regenerate`),
+  backfillThreads: (limit = 1000) =>
+    api.post("/pulse/threads/backfill", { limit }),
 };

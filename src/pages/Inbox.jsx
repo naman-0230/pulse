@@ -6,6 +6,8 @@ import { useToast } from "../components/shared/Toast";
 import Button from "../components/shared/Button";
 import InboxToolbar from "../components/inbox/InboxToolbar";
 import InboxList from "../components/inbox/InboxList";
+import ThreadListItem from "../components/inbox/ThreadListItem";
+import EmptyState from "../components/shared/EmptyState";
 
 const PAGE_SIZE = 25;
 
@@ -58,38 +60,27 @@ export default function Inbox() {
         if (category) params.category = category;
         if (accountId) params.accountId = accountId;
 
-        const res = await pulseApi.listEmails(params);
-        let rows = res.emails || [];
+        const res = await pulseApi.listThreads(params);
+        let rows = res.threads || [];
 
-        // Client-side search (for now; server search comes later)
+        // Client-side search on thread level
         if (search) {
           const q = search.toLowerCase();
           rows = rows.filter(
-            (e) =>
-              e.subject?.toLowerCase().includes(q) ||
-              e.from_name?.toLowerCase().includes(q) ||
-              e.from_email?.toLowerCase().includes(q) ||
-              e.ai_summary?.toLowerCase().includes(q)
+            (t) =>
+              t.subject?.toLowerCase().includes(q) ||
+              t.latest_from_name?.toLowerCase().includes(q) ||
+              t.latest_from_email?.toLowerCase().includes(q) ||
+              t.ai_summary?.toLowerCase().includes(q) ||
+              t.latest_ai_summary?.toLowerCase().includes(q)
           );
         }
 
-        // Client-side sort override for priority
         if (sort === "priority") {
-          const rank = {
-            urgent: 1,
-            high: 2,
-            normal: 3,
-            low: 4,
-            promotional: 5,
-          };
-          rows.sort(
-            (a, b) =>
-              (rank[a.ai_priority] || 3) - (rank[b.ai_priority] || 3)
-          );
+          const rank = { urgent: 1, high: 2, normal: 3, low: 4, promotional: 5 };
+          rows.sort((a, b) => (rank[a.ai_priority] || 3) - (rank[b.ai_priority] || 3));
         } else if (sort === "date-asc") {
-          rows.sort(
-            (a, b) => new Date(a.received_at) - new Date(b.received_at)
-          );
+          rows.sort((a, b) => new Date(a.last_email_at) - new Date(b.last_email_at));
         }
 
         setEmails((prev) => (append ? [...prev, ...rows] : rows));
@@ -98,7 +89,7 @@ export default function Inbox() {
         else setOffset(PAGE_SIZE);
       } catch (err) {
         console.error(err);
-        toast.error("Failed to load emails");
+        toast.error("Failed to load threads");
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -253,18 +244,45 @@ export default function Inbox() {
       <div className="inbox-count">
         {loading
           ? "Loading..."
-          : `${emails.length} email${emails.length === 1 ? "" : "s"}`}
+          : `${emails.length} conversation${emails.length === 1 ? "" : "s"}`}
       </div>
 
-      <InboxList
-        emails={emails}
-        loading={loading}
-        loadingMore={loadingMore}
-        hasMore={hasMore}
-        onLoadMore={() => loadEmails(true)}
-        selectedIds={selectedIds}
-        onSelect={toggleSelect}
-      />
+      {loading ? (
+        <div className="inbox-list">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="skeleton email-skeleton" />
+          ))}
+        </div>
+      ) : emails.length === 0 ? (
+        <EmptyState
+          title="No conversations match"
+          description="Try adjusting your filters or sync your inbox to fetch new emails."
+        />
+      ) : (
+        <>
+          <div className="inbox-list stagger">
+            {emails.map((thread) => (
+              <ThreadListItem
+                key={thread.id}
+                thread={thread}
+                selected={selectedIds.has(thread.id)}
+                onSelect={toggleSelect}
+              />
+            ))}
+          </div>
+          {hasMore && (
+            <div className="load-more-row">
+              <Button
+                variant="outline"
+                onClick={() => loadEmails(true)}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "Loading..." : "Load more"}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
     </>
   );
 }
