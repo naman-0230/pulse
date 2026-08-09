@@ -1,22 +1,27 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { saveScroll, getScroll } from "../lib/scrollMemory";
 
+/**
+ * Simple, reliable scroll restore
+ * - Saves scroll position for current URL on scroll (throttled)
+ * - On URL change: if we have a saved position → restore, else → scroll to top
+ * - No dependency on navigation type
+ */
 export function useScrollRestore() {
   const location = useLocation();
   const key = location.pathname + location.search;
-  const restoredRef = useRef(false);
 
-  // Save scroll continuously
+  // Save scroll on scroll event
   useEffect(() => {
-    restoredRef.current = false;
     let ticking = false;
+    let lastY = 0;
 
     function onScroll() {
-      if (!restoredRef.current) return; // don't save until we've restored (or determined no restore needed)
+      lastY = window.scrollY;
       if (!ticking) {
         requestAnimationFrame(() => {
-          saveScroll(key, window.scrollY);
+          saveScroll(key, lastY);
           ticking = false;
         });
         ticking = true;
@@ -26,42 +31,35 @@ export function useScrollRestore() {
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
-      // Save final position when leaving
-      if (restoredRef.current) {
-        saveScroll(key, window.scrollY);
-      }
+      // Force save current position when leaving this URL
+      saveScroll(key, window.scrollY);
       window.removeEventListener("scroll", onScroll);
     };
   }, [key]);
 
-  // Restore scroll — wait for content to be tall enough
+  // Restore scroll on URL change
   useEffect(() => {
     const saved = getScroll(key);
 
-    if (saved <= 0) {
+    if (saved > 0) {
+      // Multiple attempts to handle async content loading
+      const timers = [];
+      const attempts = [0, 50, 150, 350, 700];
+      attempts.forEach((delay) => {
+        timers.push(
+          setTimeout(() => {
+            // Only scroll if user hasn't manually scrolled to a different position
+            const current = window.scrollY;
+            const diff = Math.abs(current - saved);
+            if (diff > 50) {
+              window.scrollTo(0, saved);
+            }
+          }, delay)
+        );
+      });
+      return () => timers.forEach(clearTimeout);
+    } else {
       window.scrollTo(0, 0);
-      restoredRef.current = true;
-      return;
     }
-
-    // Poll for content height. Restore when scrollHeight >= saved + viewport
-    // Try for up to 3 seconds
-    let attempts = 0;
-    const maxAttempts = 60; // 60 * 50ms = 3 seconds
-
-    const interval = setInterval(() => {
-      attempts++;
-      const scrollable = document.documentElement.scrollHeight;
-      const viewport = window.innerHeight;
-
-      // If content is tall enough OR we've tried enough times
-      if (scrollable >= saved + viewport || attempts >= maxAttempts) {
-        window.scrollTo(0, saved);
-        restoredRef.current = true;
-        clearInterval(interval);
-      }
-    }, 50);
-
-    return () => clearInterval(interval);
   }, [key]);
 }
