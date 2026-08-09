@@ -7,7 +7,6 @@
   grid-template-columns: var(--sidebar-w) 1fr;
   min-height: 100vh;
   background: var(--canvas);
-  align-items: start;  /* prevent sidebar from stretching */
 }
 
 /* ─── Sidebar (desktop) ────────────────────────────────────── */
