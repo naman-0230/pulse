@@ -1,10 +1,9 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ToastProvider } from "./components/shared/Toast";
 import AppShell from "./components/layout/AppShell";
 import AuthGate from "./components/auth/AuthGate";
-import PageTransition from "./components/shared/PageTransition";
+
 import Dashboard from "./pages/Dashboard";
 import Inbox from "./pages/Inbox";
 import EmailDetail from "./pages/EmailDetail";
@@ -13,26 +12,16 @@ import Settings from "./pages/Settings";
 import ThreadDetail from "./pages/ThreadDetail";
 import { initTheme } from "./lib/theme";
 
-function AnimatedRoutes() {
-  const location = useLocation();
+function AppRoutes() {
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Dashboard /></PageTransition>} />
-        <Route path="/inbox" element={<PageTransition><Inbox /></PageTransition>} />
-        <Route path="/email/:id" element={<PageTransition><EmailDetail /></PageTransition>} />
-                <Route
-          path="/thread/:id"
-          element={
-            <PageTransition>
-              <ThreadDetail />
-            </PageTransition>
-          }
-        />
-        <Route path="/accounts" element={<PageTransition><Accounts /></PageTransition>} />
-        <Route path="/settings" element={<PageTransition><Settings /></PageTransition>} />
-      </Routes>
-    </AnimatePresence>
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/inbox" element={<Inbox />} />
+      <Route path="/email/:id" element={<EmailDetail />} />
+      <Route path="/thread/:id" element={<ThreadDetail />} />
+      <Route path="/accounts" element={<Accounts />} />
+      <Route path="/settings" element={<Settings />} />
+    </Routes>
   );
 }
 
@@ -46,7 +35,7 @@ export default function App() {
       <BrowserRouter>
         <AuthGate>
           <AppShell>
-            <AnimatedRoutes />
+            <AppRoutes />
           </AppShell>
         </AuthGate>
       </BrowserRouter>
