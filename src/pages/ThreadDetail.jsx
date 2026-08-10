@@ -263,6 +263,18 @@ export default function ThreadDetail() {
                   {thread.participants?.length > 3 &&
                     ` +${thread.participants.length - 3}`}
                 </div>
+                {emails[0]?.to_emails?.length > 0 && (
+                  <div
+                    className="email-header-to"
+                    style={{
+                      marginTop: 4,
+                      color: "var(--muted)",
+                      fontSize: 11,
+                    }}
+                  >
+                    Received at: <strong style={{ color: "var(--ink-3)" }}>{emails[0].to_emails[0]}</strong>
+                  </div>
+                )}
               </div>
               <div className="email-header-time" title={formatDateTime(thread.last_email_at)}>
                 {relativeTime(thread.last_email_at)}

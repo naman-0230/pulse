@@ -14,6 +14,8 @@ export default function SendReplyBar({ email, threadId }) {
 
   if (!originalDraft) return null;
 
+  const [justSent, setJustSent] = useState(false);
+
   async function handleSend() {
     if (!draft.trim()) {
       toast.error("Reply is empty");
@@ -26,6 +28,8 @@ export default function SendReplyBar({ email, threadId }) {
     try {
       const res = await pulseApi.sendReply(email.id, draft);
       toast.success(`Reply sent to ${res.to}`);
+      setJustSent(true);
+      // Full invalidation because thread has a new message now
       invalidateEmail(email.id);
       if (threadId) invalidateThread(threadId);
     } catch (err) {
@@ -34,7 +38,6 @@ export default function SendReplyBar({ email, threadId }) {
       setSending(false);
     }
   }
-
   function handleCopy() {
     navigator.clipboard.writeText(draft);
     setCopied(true);
@@ -47,7 +50,7 @@ export default function SendReplyBar({ email, threadId }) {
   }
 
   const isModified = draft !== originalDraft;
-  const alreadyReplied = !!email.replied_at;
+  const alreadyReplied = !!email.replied_at || justSent;
 
   return (
     <div className="reply-card">
