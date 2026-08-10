@@ -23,6 +23,14 @@ const CATEGORY_FILTERS = [
   { value: "other", label: "Other" },
 ];
 
+
+const VIEW_OPTIONS = [
+  { value: "inbox", label: "Inbox" },
+  { value: "starred", label: "Starred" },
+  { value: "snoozed", label: "Snoozed" },
+  { value: "archived", label: "Archived" },
+  { value: "all", label: "All" },
+];
 const SORT_OPTIONS = [
   { value: "date-desc", label: "Newest first" },
   { value: "date-asc", label: "Oldest first" },
@@ -33,6 +41,8 @@ export default function InboxFilters({
   priority,
   category,
   sort,
+  view,
+  onViewChange,
   onPriorityChange,
   onCategoryChange,
   onSortChange,
@@ -47,6 +57,13 @@ export default function InboxFilters({
 
   return (
     <div className="inbox-filters">
+      <Dropdown
+        value={view || "inbox"}
+        options={VIEW_OPTIONS}
+        onChange={onViewChange}
+      />
+      <div className="filter-divider" />
+
       {accounts.length > 1 && (
         <>
           <Dropdown

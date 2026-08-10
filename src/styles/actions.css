@@ -1,0 +1,184 @@
+/* ================================================================
+   PULSE — Actions (Round 3)
+   All styles scoped to avoid conflicts
+   ================================================================ */
+
+/* ─── Snooze Menu Dropdown ─── */
+.snooze-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.snooze-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 240px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  padding: 6px;
+  animation: fadeInUp 150ms both;
+}
+
+.snooze-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--t-fast);
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+}
+.snooze-menu-item:hover {
+  background: var(--soft);
+}
+.snooze-menu-item-time {
+  color: var(--muted);
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.snooze-menu-divider {
+  height: 1px;
+  background: var(--soft-line);
+  margin: 4px 0;
+}
+
+.snooze-custom-input {
+  padding: 6px 10px;
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  width: 100%;
+  margin-top: 4px;
+}
+.snooze-custom-input:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+  background: var(--paper);
+}
+
+/* ─── Send Reply Bar ─── */
+.reply-send-actions {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: var(--sp-3);
+}
+
+.reply-sending-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: auto;
+}
+
+/* ─── Action badges on rows ─── */
+.action-badge-star {
+  color: var(--high);
+}
+.action-badge-star.is-off {
+  color: var(--muted-2);
+}
+
+.action-badge-replied {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.action-badge-snoozed {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: var(--info-soft);
+  color: var(--info);
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.action-badge-resurfaced {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.action-badge-decayed {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  border-radius: 999px;
+}
+
+/* ─── Thread detail action buttons ─── */
+.thread-actions-inline {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.thread-action-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  background: transparent;
+  transition: all var(--t-fast);
+  border: 1px solid transparent;
+}
+.thread-action-icon-btn:hover {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.thread-action-icon-btn.is-active {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.thread-action-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

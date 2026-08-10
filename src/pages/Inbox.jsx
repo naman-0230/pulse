@@ -23,7 +23,7 @@ export default function Inbox() {
   const accountId = searchParams.get("account");
   const sort = searchParams.get("sort") || "date-desc";
   const search = searchParams.get("q") || "";
-
+  const view = searchParams.get("view") || "inbox";
   const [syncing, setSyncing] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
 
@@ -39,15 +39,15 @@ export default function Inbox() {
   }
 
   // Cache key based on filters (search is client-side so not in key)
-  const cacheKey = `threads:${priority || "all"}:${category || "all"}:${accountId || "all"}`;
+  const cacheKey = `threads:${view}:${priority || "all"}:${category || "all"}:${accountId || "all"}`;
 
   const fetchThreads = useCallback(async () => {
-    const params = { limit: 100 };
+    const params = { limit: 100, view };
     if (priority) params.priority = priority;
     if (category) params.category = category;
     if (accountId) params.accountId = accountId;
     return pulseApi.listThreads(params);
-  }, [priority, category, accountId]);
+  }, [priority, category, accountId, view]);
 
   const {
     data: threadsData,
@@ -191,11 +191,13 @@ export default function Inbox() {
         priority={priority}
         category={category}
         sort={sort}
+        view={view}
         accountId={accountId}
         accounts={accounts}
         onPriorityChange={(v) => updateParam("priority", v)}
         onCategoryChange={(v) => updateParam("category", v)}
         onSortChange={(v) => updateParam("sort", v)}
+        onViewChange={(v) => updateParam("view", v === "inbox" ? null : v)}
         onAccountChange={(v) => updateParam("account", v)}
       />
 

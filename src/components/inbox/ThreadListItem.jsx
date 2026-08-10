@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Paperclip, ListTodo, Calendar, MessagesSquare, Bot } from "lucide-react";
+import { Paperclip, ListTodo, Calendar, MessagesSquare, Star, Clock, Check } from "lucide-react";
 import Avatar from "../shared/Avatar";
 import Checkbox from "../shared/Checkbox";
 import StatusPill from "../shared/StatusPill";
@@ -71,6 +71,21 @@ export default function ThreadListItem({
 
       <div className="email-item-meta">
         <div className="email-item-badges">
+          {thread.is_starred && (
+            <Star size={12} className="action-badge-star" fill="currentColor" title="Starred" />
+          )}
+          {thread.latest_replied_at && (
+            <span className="action-badge-replied" title="Replied">
+              <Check size={9} />
+              Replied
+            </span>
+          )}
+          {thread.resurfaced_at && (
+            <span className="action-badge-resurfaced" title="Snooze expired">
+              <Clock size={9} />
+              Back
+            </span>
+          )}
           {thread.has_attachments && (
             <Paperclip size={12} style={{ color: "var(--muted)" }} title="Has attachment" />
           )}

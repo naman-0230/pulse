@@ -1,8 +1,12 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft, ChevronDown, ChevronRight, RefreshCw, Send,
+  Star, Archive, Clock, Mail, MailOpen,
+} from "lucide-react";
+import SnoozeMenu from "../components/email/SnoozeMenu";
+import SendReplyBar from "../components/email/SendReplyBar";
 import { useCachedFetch } from "../hooks/useCachedFetch";
-import { invalidateThread } from "../lib/cache";
-import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, RefreshCw, Send } from "lucide-react";
 import { pulseApi } from "../lib/api";
 import { useToast } from "../components/shared/Toast";
 import LoadingSpinner from "../components/shared/LoadingSpinner";
@@ -13,6 +17,7 @@ import StatusPill from "../components/shared/StatusPill";
 import AIInsightPanel from "../components/email/AIInsightPanel";
 import ExtractedTasks from "../components/email/ExtractedTasks";
 import ExtractedEvents from "../components/email/ExtractedEvents";
+import { invalidateThread, invalidateThreads } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
 
 export default function ThreadDetail() {
@@ -29,6 +34,21 @@ export default function ThreadDetail() {
 
   const thread = data?.thread;
   const emails = data?.emails || [];
+
+  const navigate = useNavigate();
+  const [snoozeOpen, setSnoozeOpen] = useState(false);
+  const [actionPending, setActionPending] = useState(null);
+
+  // Auto-mark thread as read on open
+  useEffect(() => {
+    if (thread && thread.unread_count > 0) {
+      pulseApi.markThreadRead(id).then(() => {
+        invalidateThread(id);
+        invalidateThreads();
+      }).catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thread?.id]);
 
   // Auto-expand latest email when emails load
   useEffect(() => {
@@ -77,6 +97,63 @@ export default function ThreadDetail() {
     }
   }
 
+  async function handleToggleStar() {
+    setActionPending("star");
+    try {
+      await pulseApi.starThread(id, !thread.is_starred);
+      invalidateThread(id);
+      invalidateThreads();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setActionPending(null);
+    }
+  }
+
+  async function handleArchive() {
+    if (!confirm("Archive this conversation?")) return;
+    setActionPending("archive");
+    try {
+      await pulseApi.archiveThread(id);
+      toast.success("Archived");
+      invalidateThreads();
+      navigate("/inbox");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setActionPending(null);
+    }
+  }
+
+  async function handleMarkUnread() {
+    setActionPending("unread");
+    try {
+      await pulseApi.markThreadUnread(id);
+      toast.success("Marked as unread");
+      invalidateThread(id);
+      invalidateThreads();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setActionPending(null);
+    }
+  }
+
+  async function handleSnooze(snoozedUntil) {
+    setActionPending("snooze");
+    try {
+      await pulseApi.snoozeThread(id, snoozedUntil);
+      const d = new Date(snoozedUntil);
+      toast.success(`Snoozed until ${d.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}`);
+      invalidateThreads();
+      navigate("/inbox");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setActionPending(null);
+    }
+  }
+
   if (loading) return <LoadingSpinner page size="lg" />;
   if (!thread) return <EmptyState title="Thread not found" />;
 
@@ -95,8 +172,58 @@ export default function ThreadDetail() {
             disabled={pushing}
           >
             <Send size={13} />
-            {pushing ? "Pushing..." : "Push latest to Daybook"}
+            {pushing ? "Pushing..." : "Push to Daybook"}
           </Button>
+
+          <div className="thread-actions-inline">
+            <button
+              type="button"
+              className={`thread-action-icon-btn ${thread?.is_starred ? "is-active" : ""}`}
+              onClick={handleToggleStar}
+              disabled={actionPending === "star"}
+              title={thread?.is_starred ? "Unstar" : "Star"}
+            >
+              <Star size={14} fill={thread?.is_starred ? "currentColor" : "none"} />
+            </button>
+
+            <button
+              type="button"
+              className="thread-action-icon-btn"
+              onClick={handleMarkUnread}
+              disabled={actionPending === "unread"}
+              title="Mark as unread"
+            >
+              <Mail size={14} />
+            </button>
+
+            <div className="snooze-menu">
+              <button
+                type="button"
+                className={`thread-action-icon-btn ${snoozeOpen ? "is-active" : ""}`}
+                onClick={() => setSnoozeOpen(!snoozeOpen)}
+                disabled={actionPending === "snooze"}
+                title="Snooze"
+              >
+                <Clock size={14} />
+              </button>
+              {snoozeOpen && (
+                <SnoozeMenu
+                  onSnooze={handleSnooze}
+                  onClose={() => setSnoozeOpen(false)}
+                />
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="thread-action-icon-btn"
+              onClick={handleArchive}
+              disabled={actionPending === "archive"}
+              title="Archive"
+            >
+              <Archive size={14} />
+            </button>
+          </div>
         </div>
         <div className="email-action-bar-right">
           <Button
@@ -111,7 +238,7 @@ export default function ThreadDetail() {
                 animation: regenerating ? "spin 1s linear infinite" : "none",
               }}
             />
-            Regenerate summary
+            Regenerate
           </Button>
         </div>
       </div>
@@ -303,6 +430,14 @@ export default function ThreadDetail() {
               </div>
             </div>
           </div>
+
+          {/* Send Reply */}
+          {emails.length > 0 && (
+            <SendReplyBar
+              email={emails[emails.length - 1]}
+              threadId={id}
+            />
+          )}
 
           {/* Aggregated tasks + events */}
           {emails.length > 0 && (

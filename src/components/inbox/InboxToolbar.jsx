@@ -7,11 +7,13 @@ export default function InboxToolbar({
   priority,
   category,
   sort,
+  view,
   accountId,
   accounts,
   onPriorityChange,
   onCategoryChange,
   onSortChange,
+  onViewChange,
   onAccountChange,
 }) {
   return (
@@ -21,11 +23,13 @@ export default function InboxToolbar({
         priority={priority}
         category={category}
         sort={sort}
+        view={view}
         accountId={accountId}
         accounts={accounts}
         onPriorityChange={onPriorityChange}
         onCategoryChange={onCategoryChange}
         onSortChange={onSortChange}
+        onViewChange={onViewChange}
         onAccountChange={onAccountChange}
       />
     </div>

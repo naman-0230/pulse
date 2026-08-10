@@ -150,4 +150,18 @@ export const pulseApi = {
   regenerateThread: (id) => api.post(`/pulse/threads/${id}/regenerate`),
   backfillThreads: (limit = 1000) =>
     api.post("/pulse/threads/backfill", { limit }),
+
+    // Actions
+  markThreadRead: (id) => api.post(`/pulse/actions/thread/${id}/read`),
+  markThreadUnread: (id) => api.post(`/pulse/actions/thread/${id}/unread`),
+  archiveThread: (id) => api.post(`/pulse/actions/thread/${id}/archive`),
+  unarchiveThread: (id) => api.post(`/pulse/actions/thread/${id}/unarchive`),
+  starThread: (id, star = true) =>
+    api.post(`/pulse/actions/thread/${id}/star`, { star }),
+  snoozeThread: (id, snoozedUntil) =>
+    api.post(`/pulse/actions/thread/${id}/snooze`, { snoozedUntil }),
+  unsnoozeThread: (id) => api.post(`/pulse/actions/thread/${id}/unsnooze`),
+  markEmailRead: (id) => api.post(`/pulse/actions/email/${id}/read`),
+  sendReply: (emailId, body) =>
+    api.post(`/pulse/actions/email/${emailId}/reply`, { body }),
 };

@@ -11,6 +11,7 @@ import "./styles/inbox.css";
 import "./styles/email-detail.css";
 import "./styles/accounts.css";
 import "./styles/settings.css";
+import "./styles/actions.css";
 import "./styles/auth.css";
 import App from "./App.jsx";
 
