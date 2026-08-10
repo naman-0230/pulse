@@ -19,7 +19,14 @@ export default function EmailRow({ email, showSummary = true }) {
   return (
     <div
       className={`email-row ${priorityClass} ${isUnread ? "is-unread" : ""}`}
-      onClick={() => navigate(`/email/${email.id}`)}
+      onClick={() => {
+        // Prefer thread route if we have thread id; fallback to email
+        if (email.pulse_thread_id) {
+          navigate(`/thread/${email.pulse_thread_id}`);
+        } else {
+          navigate(`/email/${email.id}`);
+        }
+      }}
     >
       <Avatar name={email.from_name} email={email.from_email} />
 

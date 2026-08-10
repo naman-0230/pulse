@@ -127,3 +127,53 @@ export function invalidateDashboard() {
 export function invalidateAll() {
   cacheClear();
 }
+
+/**
+ * Update cached value in place (no refetch)
+ * updater: function(currentValue) => newValue
+ */
+export function cacheUpdate(key, updater) {
+  const current = cache.get(key);
+  if (current === undefined) return;
+  const next = updater(current);
+  cache.set(key, next);
+  notify(key);
+}
+
+/**
+ * Update thread data in ALL cached thread list queries + individual thread
+ */
+export function optimisticUpdateThread(threadId, patch) {
+  // Update individual thread cache
+  cacheUpdate(`thread:${threadId}`, (current) => ({
+    ...current,
+    thread: { ...current.thread, ...patch },
+  }));
+
+  // Update thread in any cached thread list
+  for (const key of cache.keys()) {
+    if (key.startsWith("threads:")) {
+      cacheUpdate(key, (current) => ({
+        ...current,
+        threads: (current.threads || []).map((t) =>
+          t.id === threadId ? { ...t, ...patch } : t
+        ),
+      }));
+    }
+  }
+
+  // Also update dashboard caches that show emails from this thread
+  for (const key of cache.keys()) {
+    if (key.startsWith("dashboard:")) {
+      cacheUpdate(key, (current) => {
+        if (!current?.emails) return current;
+        return {
+          ...current,
+          emails: current.emails.map((e) =>
+            e.pulse_thread_id === threadId ? { ...e, ...patch } : e
+          ),
+        };
+      });
+    }
+  }
+}

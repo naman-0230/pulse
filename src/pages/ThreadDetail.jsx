@@ -17,7 +17,7 @@ import StatusPill from "../components/shared/StatusPill";
 import AIInsightPanel from "../components/email/AIInsightPanel";
 import ExtractedTasks from "../components/email/ExtractedTasks";
 import ExtractedEvents from "../components/email/ExtractedEvents";
-import { invalidateThread, invalidateThreads } from "../lib/cache";
+import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
 
 export default function ThreadDetail() {
@@ -39,13 +39,15 @@ export default function ThreadDetail() {
   const [snoozeOpen, setSnoozeOpen] = useState(false);
   const [actionPending, setActionPending] = useState(null);
 
-  // Auto-mark thread as read on open
+  // Auto-mark thread as read on open — optimistic
   useEffect(() => {
     if (thread && thread.unread_count > 0) {
-      pulseApi.markThreadRead(id).then(() => {
-        invalidateThread(id);
-        invalidateThreads();
-      }).catch(() => {});
+      // Update cache immediately (no refetch)
+      optimisticUpdateThread(parseInt(id, 10), { unread_count: 0 });
+      // Fire and forget backend call
+      pulseApi.markThreadRead(id).catch(() => {
+        // On failure, could restore state, but for read-marks not critical
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thread?.id]);
@@ -98,15 +100,15 @@ export default function ThreadDetail() {
   }
 
   async function handleToggleStar() {
-    setActionPending("star");
+    const newStarred = !thread.is_starred;
+    // Optimistic update
+    optimisticUpdateThread(parseInt(id, 10), { is_starred: newStarred });
     try {
-      await pulseApi.starThread(id, !thread.is_starred);
-      invalidateThread(id);
-      invalidateThreads();
+      await pulseApi.starThread(id, newStarred);
     } catch (err) {
+      // Rollback on failure
+      optimisticUpdateThread(parseInt(id, 10), { is_starred: !newStarred });
       toast.error(err.message);
-    } finally {
-      setActionPending(null);
     }
   }
 
@@ -126,16 +128,13 @@ export default function ThreadDetail() {
   }
 
   async function handleMarkUnread() {
-    setActionPending("unread");
+    optimisticUpdateThread(parseInt(id, 10), { unread_count: 1 });
     try {
       await pulseApi.markThreadUnread(id);
       toast.success("Marked as unread");
-      invalidateThread(id);
-      invalidateThreads();
     } catch (err) {
+      optimisticUpdateThread(parseInt(id, 10), { unread_count: 0 });
       toast.error(err.message);
-    } finally {
-      setActionPending(null);
     }
   }
 
