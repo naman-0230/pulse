@@ -8,7 +8,8 @@ export default function ExtractedTasks({ email, onPushSingle, onPushAll, pushing
   const linked = email.linked_task_ids || [];
   // Locally track push in-session (in case cache invalidation is delayed)
   const [locallyPushed, setLocallyPushed] = useState(false);
-  const allLinked = (linked.length > 0 && linked.length >= tasks.length) || locallyPushed;
+  // "Pushed" if any link exists OR locally just pushed
+  const hasBeenPushed = linked.length > 0 || locallyPushed;
 
   async function handlePush() {
     if (onPushAll) {
@@ -26,7 +27,7 @@ export default function ExtractedTasks({ email, onPushSingle, onPushAll, pushing
           </span>
           Tasks{tasks.length > 0 && ` (${tasks.length})`}
         </div>
-        {tasks.length > 0 && !allLinked && (
+        {tasks.length > 0 && !hasBeenPushed && (
           <Button
             variant="accent"
             size="sm"
@@ -37,7 +38,7 @@ export default function ExtractedTasks({ email, onPushSingle, onPushAll, pushing
             {pushing ? "Pushing..." : "Push all to Daybook"}
           </Button>
         )}
-        {allLinked && (
+        {hasBeenPushed && (
           <span className="extracted-linked-badge">
             <Check size={12} /> Pushed
           </span>
