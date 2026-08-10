@@ -20,6 +20,54 @@ import ExtractedEvents from "../components/email/ExtractedEvents";
 import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
 
+function MessageBodyToggle({ email }) {
+  const hasHtml = Boolean(email.body_html);
+  const hasText = Boolean(email.body_text || email.body_cleaned);
+  const [mode, setMode] = useState(hasHtml ? "html" : "text");
+
+  const textContent = email.body_cleaned || email.body_text || email.snippet;
+  const htmlContent = email.body_html;
+
+  return (
+    <>
+      {hasHtml && hasText && (
+        <div className="email-body-mode" style={{ marginBottom: "var(--sp-3)" }}>
+          <button
+            className={`email-mode-btn ${mode === "html" ? "is-active" : ""}`}
+            onClick={() => setMode("html")}
+          >
+            Rich text
+          </button>
+          <button
+            className={`email-mode-btn ${mode === "text" ? "is-active" : ""}`}
+            onClick={() => setMode("text")}
+          >
+            Plain text
+          </button>
+        </div>
+      )}
+      {mode === "html" && htmlContent ? (
+        <div
+          className="email-body-html-wrap"
+          dangerouslySetInnerHTML={{ __html: htmlContent }}
+        />
+      ) : (
+        <div
+          style={{
+            fontSize: 13,
+            lineHeight: 1.6,
+            color: "var(--ink-2)",
+            whiteSpace: "pre-wrap",
+            wordBreak: "break-word",
+          }}
+        >
+          {textContent}
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function ThreadDetail() {
   const { id } = useParams();
   const toast = useToast();
@@ -382,17 +430,7 @@ export default function ThreadDetail() {
                         {email.ai_summary}
                       </div>
                     )}
-                    <div
-                      style={{
-                        fontSize: 13,
-                        lineHeight: 1.6,
-                        color: "var(--ink-2)",
-                        whiteSpace: "pre-wrap",
-                        wordBreak: "break-word",
-                      }}
-                    >
-                      {email.body_cleaned || email.body_text || email.snippet}
-                    </div>
+                    <MessageBodyToggle email={email} />
                   </div>
                 )}
               </div>
