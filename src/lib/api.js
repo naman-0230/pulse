@@ -164,4 +164,13 @@ export const pulseApi = {
   markEmailRead: (id) => api.post(`/pulse/actions/email/${id}/read`),
   sendReply: (emailId, body) =>
     api.post(`/pulse/actions/email/${emailId}/reply`, { body }),
+
+    // Push to Daybook (extended)
+  pushFinance: (emailId, override) =>
+    api.post(`/pulse/push/finance/${emailId}`, { override }),
+  pushSubscription: (emailId, override) =>
+    api.post(`/pulse/push/subscription/${emailId}`, { override }),
+  pushTravel: (emailId, override) =>
+    api.post(`/pulse/push/travel/${emailId}`, { override }),
+  pushPerson: (emailId) => api.post(`/pulse/push/person/${emailId}`),
 };

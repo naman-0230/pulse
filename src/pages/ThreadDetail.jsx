@@ -17,6 +17,7 @@ import StatusPill from "../components/shared/StatusPill";
 import AIInsightPanel from "../components/email/AIInsightPanel";
 import ExtractedTasks from "../components/email/ExtractedTasks";
 import ExtractedEvents from "../components/email/ExtractedEvents";
+import DaybookSuggestions from "../components/email/DaybookSuggestions";
 import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
 
@@ -483,6 +484,14 @@ export default function ThreadDetail() {
           {/* Send Reply */}
           {emails.length > 0 && (
             <SendReplyBar
+              email={emails[emails.length - 1]}
+              threadId={id}
+            />
+          )}
+
+           {/* Daybook suggestions (finance, subscription, travel, person) */}
+          {emails.length > 0 && (
+            <DaybookSuggestions
               email={emails[emails.length - 1]}
               threadId={id}
             />

@@ -13,6 +13,8 @@ import "./styles/accounts.css";
 import "./styles/settings.css";
 import "./styles/actions.css";
 import "./styles/auth.css";
+import "./styles/suggestions.css";
+
 import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(

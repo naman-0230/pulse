@@ -1,0 +1,95 @@
+/* ================================================================
+   PULSE — Daybook Suggestions
+   ================================================================ */
+
+.suggestion-card {
+  background: var(--paper);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+  animation: fadeInUp var(--t-med) both;
+  position: relative;
+}
+
+.suggestion-card + .suggestion-card {
+  margin-top: var(--sp-3);
+}
+
+.suggestion-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--sp-3);
+}
+
+.suggestion-icon-wrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.suggestion-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.suggestion-detail {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: var(--sp-2);
+}
+
+.suggestion-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  background: var(--soft);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--sp-3);
+}
+
+.suggestion-data-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.suggestion-data-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.suggestion-data-value {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: flex-end;
+}
+
+.suggestion-pushed {
+  padding: var(--sp-3);
+  background: var(--success-soft);
+  color: var(--success);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-weight: 500;
+}
