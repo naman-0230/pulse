@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ListTodo, Check, Send } from "lucide-react";
 import { formatDate } from "../../lib/utils";
 import Button from "../shared/Button";
@@ -5,7 +6,16 @@ import Button from "../shared/Button";
 export default function ExtractedTasks({ email, onPushSingle, onPushAll, pushing }) {
   const tasks = email.extracted_tasks || [];
   const linked = email.linked_task_ids || [];
-  const allLinked = linked.length > 0 && linked.length >= tasks.length;
+  // Locally track push in-session (in case cache invalidation is delayed)
+  const [locallyPushed, setLocallyPushed] = useState(false);
+  const allLinked = (linked.length > 0 && linked.length >= tasks.length) || locallyPushed;
+
+  async function handlePush() {
+    if (onPushAll) {
+      await onPushAll();
+      setLocallyPushed(true);
+    }
+  }
 
   return (
     <div className="extracted-card">
@@ -20,7 +30,7 @@ export default function ExtractedTasks({ email, onPushSingle, onPushAll, pushing
           <Button
             variant="accent"
             size="sm"
-            onClick={onPushAll}
+            onClick={handlePush}
             disabled={pushing}
           >
             <Send size={12} />

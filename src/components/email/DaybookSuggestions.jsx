@@ -5,12 +5,11 @@ import {
   Plane,
   User,
   Check,
-  Send,
+  ExternalLink,
 } from "lucide-react";
 import Button from "../shared/Button";
-import { useToast } from "../shared/Toast";
-import { pulseApi } from "../../lib/api";
-import { invalidateEmail, invalidateThread } from "../../lib/cache";
+
+const DAYBOOK_URL = import.meta.env.VITE_DAYBOOK_URL || "http://localhost:3000";
 
 function formatAmount(amount, currency) {
   if (!amount) return "";
@@ -24,30 +23,72 @@ function formatAmount(amount, currency) {
   }
 }
 
-function FinanceSuggestion({ email, finance, threadId, onPushed }) {
-  const toast = useToast();
-  const [pushing, setPushing] = useState(false);
-  const alreadyPushed = (email.linked_finance_ids || []).length > 0;
-
-  async function handlePush() {
-    setPushing(true);
-    try {
-      const result = await pulseApi.pushFinance(email.id);
-      toast.success(`Added "${result.title}" to Finance`);
-      invalidateEmail(email.id);
-      if (threadId) invalidateThread(threadId);
-      onPushed?.();
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setPushing(false);
+/**
+ * Build Daybook URL with prefill params
+ */
+function buildDaybookUrl(open, params) {
+  const url = new URL(DAYBOOK_URL);
+  url.searchParams.set("open", open);
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && value !== "") {
+      url.searchParams.set(key, String(value));
     }
+  });
+  return url.toString();
+}
+
+// Track which emails have been "sent to daybook" this session
+const sessionSent = new Set();
+
+function openInDaybook(open, params, emailId, onSent) {
+  const url = buildDaybookUrl(open, { ...params, sourceEmailId: emailId });
+  window.open(url, "_blank", "noopener");
+  sessionSent.add(`${emailId}:${open}`);
+  onSent?.();
+}
+
+function wasSent(emailId, open) {
+  return sessionSent.has(`${emailId}:${open}`);
+}
+
+// ────────────────────────────────────────────
+// Finance
+// ────────────────────────────────────────────
+function FinanceSuggestion({ email, finance }) {
+  const [sent, setSent] = useState(
+    (email.linked_finance_ids || []).length > 0 || wasSent(email.id, "expense")
+  );
+
+  function handleOpen() {
+    openInDaybook("expense", {
+      amount: finance.amount,
+      currency: finance.currency || "INR",
+      merchant: finance.merchant,
+      dueDate: finance.due_date,
+      note: `From email: "${email.subject}"`,
+      isRefund: finance.type === "refund",
+    }, email.id, () => setSent(true));
   }
 
-  if (alreadyPushed) {
+  if (sent) {
     return (
       <div className="suggestion-pushed">
-        <Check size={13} /> Added to Finance in Daybook
+        <Check size={13} /> Opened in Daybook
+        <button
+          type="button"
+          onClick={handleOpen}
+          style={{
+            marginLeft: 8,
+            fontSize: 11,
+            color: "var(--muted)",
+            textDecoration: "underline",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Open again
+        </button>
       </div>
     );
   }
@@ -99,38 +140,53 @@ function FinanceSuggestion({ email, finance, threadId, onPushed }) {
       </div>
 
       <div className="suggestion-actions">
-        <Button variant="accent" size="sm" onClick={handlePush} disabled={pushing}>
-          <Send size={12} />
-          {pushing ? "Adding..." : "Add to Daybook"}
+        <Button variant="accent" size="sm" onClick={handleOpen}>
+          <ExternalLink size={12} />
+          Add in Daybook
         </Button>
       </div>
     </div>
   );
 }
 
-function SubscriptionSuggestion({ email, subscription, threadId }) {
-  const toast = useToast();
-  const [pushing, setPushing] = useState(false);
-  const alreadyPushed = (email.linked_subscription_ids || []).length > 0;
+// ────────────────────────────────────────────
+// Subscription
+// ────────────────────────────────────────────
+function SubscriptionSuggestion({ email, subscription }) {
+  const [sent, setSent] = useState(
+    (email.linked_subscription_ids || []).length > 0 || wasSent(email.id, "subscription")
+  );
 
-  async function handlePush() {
-    setPushing(true);
-    try {
-      const result = await pulseApi.pushSubscription(email.id);
-      toast.success(`Added "${result.title}" subscription`);
-      invalidateEmail(email.id);
-      if (threadId) invalidateThread(threadId);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setPushing(false);
-    }
+  function handleOpen() {
+    openInDaybook("subscription", {
+      service: subscription.service_name,
+      amount: subscription.amount,
+      currency: subscription.currency || "INR",
+      renewalDate: subscription.renewal_date,
+      cadence: subscription.cadence || "monthly",
+      note: `From email: "${email.subject}"`,
+    }, email.id, () => setSent(true));
   }
 
-  if (alreadyPushed) {
+  if (sent) {
     return (
       <div className="suggestion-pushed">
-        <Check size={13} /> Added as subscription in Daybook
+        <Check size={13} /> Opened in Daybook
+        <button
+          type="button"
+          onClick={handleOpen}
+          style={{
+            marginLeft: 8,
+            fontSize: 11,
+            color: "var(--muted)",
+            textDecoration: "underline",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Open again
+        </button>
       </div>
     );
   }
@@ -177,38 +233,57 @@ function SubscriptionSuggestion({ email, subscription, threadId }) {
       </div>
 
       <div className="suggestion-actions">
-        <Button variant="accent" size="sm" onClick={handlePush} disabled={pushing}>
-          <Send size={12} />
-          {pushing ? "Adding..." : "Add to Daybook"}
+        <Button variant="accent" size="sm" onClick={handleOpen}>
+          <ExternalLink size={12} />
+          Add in Daybook
         </Button>
       </div>
     </div>
   );
 }
 
-function TravelSuggestion({ email, travel, threadId }) {
-  const toast = useToast();
-  const [pushing, setPushing] = useState(false);
-  const alreadyPushed = (email.linked_trip_ids || []).length > 0;
+// ────────────────────────────────────────────
+// Travel
+// ────────────────────────────────────────────
+function TravelSuggestion({ email, travel }) {
+  const [sent, setSent] = useState(
+    (email.linked_trip_ids || []).length > 0 || wasSent(email.id, "trip")
+  );
 
-  async function handlePush() {
-    setPushing(true);
-    try {
-      const result = await pulseApi.pushTravel(email.id);
-      toast.success(`Added trip "${result.title}"`);
-      invalidateEmail(email.id);
-      if (threadId) invalidateThread(threadId);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setPushing(false);
-    }
+  function handleOpen() {
+    openInDaybook("trip", {
+      title: travel.from_location && travel.to_location
+        ? `${travel.from_location} → ${travel.to_location}`
+        : travel.provider,
+      travelType: travel.type,
+      provider: travel.provider,
+      from: travel.from_location,
+      to: travel.to_location,
+      departDate: travel.depart_date,
+      arriveDate: travel.arrive_date,
+      ref: travel.booking_ref,
+    }, email.id, () => setSent(true));
   }
 
-  if (alreadyPushed) {
+  if (sent) {
     return (
       <div className="suggestion-pushed">
-        <Check size={13} /> Added to Travel in Daybook
+        <Check size={13} /> Opened in Daybook
+        <button
+          type="button"
+          onClick={handleOpen}
+          style={{
+            marginLeft: 8,
+            fontSize: 11,
+            color: "var(--muted)",
+            textDecoration: "underline",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Open again
+        </button>
       </div>
     );
   }
@@ -260,52 +335,46 @@ function TravelSuggestion({ email, travel, threadId }) {
       </div>
 
       <div className="suggestion-actions">
-        <Button variant="accent" size="sm" onClick={handlePush} disabled={pushing}>
-          <Send size={12} />
-          {pushing ? "Adding..." : "Add to Daybook"}
+        <Button variant="accent" size="sm" onClick={handleOpen}>
+          <ExternalLink size={12} />
+          Add in Daybook
         </Button>
       </div>
     </div>
   );
 }
 
-function PersonSuggestion({ email, threadId }) {
-  const toast = useToast();
-  const [pushing, setPushing] = useState(false);
-  const alreadyPushed = (email.linked_person_ids || []).length > 0;
+// ────────────────────────────────────────────
+// Person
+// ────────────────────────────────────────────
+function PersonSuggestion({ email }) {
+  const [sent, setSent] = useState(
+    (email.linked_person_ids || []).length > 0 || wasSent(email.id, "person")
+  );
 
-  async function handlePush() {
-    setPushing(true);
-    try {
-      const result = await pulseApi.pushPerson(email.id);
-      toast.success(`Added ${result.name} to People`);
-      invalidateEmail(email.id);
-      if (threadId) invalidateThread(threadId);
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setPushing(false);
-    }
-  }
-
-  if (alreadyPushed) return null; // silent
-
-  // Only show for non-automated senders
   if (email.is_automated) return null;
+  if (sent) return null;
+
+  function handleOpen() {
+    openInDaybook("person", {
+      name: email.from_name || email.from_email?.split("@")[0] || "",
+      email: email.from_email || "",
+    }, email.id, () => setSent(true));
+  }
 
   return (
     <div className="suggestion-actions" style={{ marginTop: "var(--sp-2)" }}>
-      <Button variant="outline" size="sm" onClick={handlePush} disabled={pushing}>
+      <Button variant="outline" size="sm" onClick={handleOpen}>
         <User size={12} />
-        {pushing ? "Adding..." : `Add ${email.from_name || "sender"} to People`}
+        Add {email.from_name || "sender"} to People
       </Button>
     </div>
   );
 }
 
-/**
- * Main component: renders all applicable suggestions for an email
- */
+// ────────────────────────────────────────────
+// Main
+// ────────────────────────────────────────────
 export default function DaybookSuggestions({ email, threadId }) {
   if (!email) return null;
 
@@ -314,38 +383,15 @@ export default function DaybookSuggestions({ email, threadId }) {
   const subscription = extracted.subscription;
   const travel = extracted.travel;
 
-  const hasAny =
-    finance ||
-    subscription ||
-    travel ||
-    (!email.is_automated && !email.linked_person_ids?.length);
-
+  const hasAny = finance || subscription || travel || !email.is_automated;
   if (!hasAny) return null;
 
   return (
     <div>
-      {finance && (
-        <FinanceSuggestion
-          email={email}
-          finance={finance}
-          threadId={threadId}
-        />
-      )}
-      {subscription && (
-        <SubscriptionSuggestion
-          email={email}
-          subscription={subscription}
-          threadId={threadId}
-        />
-      )}
-      {travel && (
-        <TravelSuggestion
-          email={email}
-          travel={travel}
-          threadId={threadId}
-        />
-      )}
-      <PersonSuggestion email={email} threadId={threadId} />
+      {finance && <FinanceSuggestion email={email} finance={finance} />}
+      {subscription && <SubscriptionSuggestion email={email} subscription={subscription} />}
+      {travel && <TravelSuggestion email={email} travel={travel} />}
+      <PersonSuggestion email={email} />
     </div>
   );
 }
