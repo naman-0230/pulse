@@ -503,7 +503,7 @@ export default function ThreadDetail() {
               <ExtractedTasks
                 email={{
                   extracted_tasks: thread.all_tasks || [],
-                  linked_task_ids: [],
+                  linked_task_ids: emails.flatMap((e) => e.linked_task_ids || []),
                 }}
                 onPushAll={handlePushLatestToDaybook}
                 pushing={pushing}
@@ -511,7 +511,7 @@ export default function ThreadDetail() {
               <ExtractedEvents
                 email={{
                   extracted_events: thread.all_events || [],
-                  linked_event_ids: [],
+                  linked_event_ids: emails.flatMap((e) => e.linked_event_ids || []),
                 }}
               />
             </>
