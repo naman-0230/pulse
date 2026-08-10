@@ -278,26 +278,25 @@
   border-color: var(--accent-strong);
   background: var(--accent-soft);
 }
-.email-item.is-unread {
-  position: relative;
-}
-.email-item.is-unread::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--accent-strong);
-  border-radius: var(--radius) 0 0 var(--radius);
-}
+/* Unread: bolder text only (stripe reserved for priority) */
 .email-item.is-unread .email-item-from {
   font-weight: 700;
   color: var(--ink);
 }
 .email-item.is-unread .email-item-subject {
   color: var(--ink);
-  font-weight: 500;
+}
+
+/* Unread indicator: small dot next to time */
+.email-item.is-unread .email-item-time::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  margin-right: 6px;
+  vertical-align: middle;
 }
 .email-item.is-urgent {
   border-left: 3px solid var(--urgent);

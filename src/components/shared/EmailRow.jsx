@@ -14,9 +14,11 @@ export default function EmailRow({ email, showSummary = true }) {
       ? "is-high"
       : "";
 
+  const isUnread = !email.is_read;
+
   return (
     <div
-      className={`email-row ${priorityClass}`}
+      className={`email-row ${priorityClass} ${isUnread ? "is-unread" : ""}`}
       onClick={() => navigate(`/email/${email.id}`)}
     >
       <Avatar name={email.from_name} email={email.from_email} />

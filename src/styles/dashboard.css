@@ -357,3 +357,19 @@
   border-radius: var(--radius);
   margin-bottom: 2px;
 }
+
+/* Unread visual for dashboard email rows */
+.email-row.is-unread .email-row-from {
+  font-weight: 700;
+  color: var(--ink);
+}
+.email-row.is-unread .email-row-time::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  margin-right: 6px;
+  vertical-align: middle;
+}
