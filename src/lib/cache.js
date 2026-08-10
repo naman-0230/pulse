@@ -166,7 +166,8 @@ export function optimisticUpdateThread(threadId, patch) {
   for (const key of cache.keys()) {
     if (key.startsWith("dashboard:")) {
       cacheUpdate(key, (current) => {
-        if (!current?.emails) return current;
+        // Only process if `emails` is an actual array (not digest data)
+        if (!current || !Array.isArray(current.emails)) return current;
         return {
           ...current,
           emails: current.emails.map((e) =>
