@@ -1,0 +1,188 @@
+import { useState } from "react";
+import { Plus, Trash2, Tag } from "lucide-react";
+import { pulseApi } from "../lib/api";
+import { useCachedFetch } from "../hooks/useCachedFetch";
+import { cacheInvalidatePrefix } from "../lib/cache";
+import { useToast } from "../components/shared/Toast";
+import Button from "../components/shared/Button";
+import Toggle from "../components/shared/Toggle";
+import LoadingSpinner from "../components/shared/LoadingSpinner";
+import EmptyState from "../components/shared/EmptyState";
+
+export default function Topics() {
+  const toast = useToast();
+  const { data, loading } = useCachedFetch("topics:list", () => pulseApi.listTopics());
+  const topics = data?.topics || [];
+  const [addingNew, setAddingNew] = useState(false);
+  const [newTopic, setNewTopic] = useState({
+    topic: "",
+    description: "",
+    keywords: "",
+    priority_boost: "",
+  });
+
+  async function handleCreate() {
+    if (!newTopic.topic.trim()) {
+      toast.error("Topic name required");
+      return;
+    }
+    try {
+      await pulseApi.createTopic({
+        topic: newTopic.topic.trim(),
+        description: newTopic.description.trim() || null,
+        keywords: newTopic.keywords.split(",").map((k) => k.trim()).filter(Boolean),
+        priority_boost: newTopic.priority_boost || null,
+      });
+      toast.success("Topic added");
+      setNewTopic({ topic: "", description: "", keywords: "", priority_boost: "" });
+      setAddingNew(false);
+      cacheInvalidatePrefix("topics:");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleDelete(topic) {
+    if (!confirm(`Delete topic "${topic.topic}"?`)) return;
+    try {
+      await pulseApi.deleteTopic(topic.id);
+      toast.success("Topic deleted");
+      cacheInvalidatePrefix("topics:");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleToggleActive(topic) {
+    try {
+      await pulseApi.updateTopic(topic.id, { is_active: !topic.is_active });
+      cacheInvalidatePrefix("topics:");
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  return (
+    <>
+      <div className="page-header">
+        <div className="page-header-left">
+          <span className="eyebrow">Memory</span>
+          <h1 className="page-header-title">Topics</h1>
+          <p className="page-header-subtitle">
+            Areas Pulse should recognize and treat with extra attention
+          </p>
+        </div>
+        <div className="page-header-actions">
+          <Button variant="accent" onClick={() => setAddingNew(true)}>
+            <Plus size={13} /> New topic
+          </Button>
+        </div>
+      </div>
+
+      {addingNew && (
+        <div className="rule-card" style={{ marginBottom: "var(--sp-4)" }}>
+          <div className="rule-form-field">
+            <label>Topic name</label>
+            <input
+              autoFocus
+              type="text"
+              value={newTopic.topic}
+              onChange={(e) => setNewTopic({ ...newTopic, topic: e.target.value })}
+              placeholder="e.g. Job hunt, MongoDB Atlas, React project"
+            />
+          </div>
+          <div className="rule-form-field">
+            <label>Description (optional)</label>
+            <input
+              type="text"
+              value={newTopic.description}
+              onChange={(e) => setNewTopic({ ...newTopic, description: e.target.value })}
+              placeholder="Context for the AI when this topic matches"
+            />
+          </div>
+          <div className="rule-form-field">
+            <label>Keywords (comma separated)</label>
+            <input
+              type="text"
+              value={newTopic.keywords}
+              onChange={(e) => setNewTopic({ ...newTopic, keywords: e.target.value })}
+              placeholder="e.g. interview, resume, application, hiring"
+            />
+          </div>
+          <div className="rule-form-field">
+            <label>Boost priority when matched (optional)</label>
+            <select
+              value={newTopic.priority_boost}
+              onChange={(e) => setNewTopic({ ...newTopic, priority_boost: e.target.value })}
+            >
+              <option value="">— No boost —</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 12 }}>
+            <Button variant="soft" onClick={() => setAddingNew(false)}>
+              Cancel
+            </Button>
+            <Button variant="accent" onClick={handleCreate}>
+              Add topic
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <LoadingSpinner page size="lg" />
+      ) : topics.length === 0 && !addingNew ? (
+        <EmptyState
+          icon={Tag}
+          title="No topics yet"
+          description="Add topics like 'Job hunt' or 'React project' so Pulse can recognize related emails."
+        />
+      ) : (
+        <div className="topics-list">
+          {topics.map((topic) => (
+            <div
+              key={topic.id}
+              className="topic-card"
+              style={{ opacity: topic.is_active ? 1 : 0.5 }}
+            >
+              <div className="topic-card-header">
+                <div style={{ flex: 1 }}>
+                  <div className="topic-name">{topic.topic}</div>
+                  {topic.description && (
+                    <div className="topic-meta">{topic.description}</div>
+                  )}
+                  {topic.keywords?.length > 0 && (
+                    <div className="topic-meta">
+                      Keywords: {topic.keywords.join(", ")}
+                    </div>
+                  )}
+                  <div className="topic-meta">Hits: {topic.hit_count || 0}</div>
+                </div>
+                <Toggle
+                  checked={topic.is_active}
+                  onChange={() => handleToggleActive(topic)}
+                />
+              </div>
+
+              {topic.priority_boost && (
+                <div className="rule-actions-display">
+                  <span className="rule-action-tag is-priority">
+                    Boost to {topic.priority_boost}
+                  </span>
+                </div>
+              )}
+
+              <div className="topic-card-actions">
+                <Button variant="ghost" size="sm" onClick={() => handleDelete(topic)}>
+                  <Trash2 size={11} style={{ color: "var(--warn)" }} />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

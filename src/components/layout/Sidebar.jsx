@@ -5,6 +5,8 @@ import {
   Mail,
   Settings,
   LogOut,
+  Filter,
+  Tag,
 } from "lucide-react";
 import Logo from "../shared/Logo";
 import ThemeToggle from "../shared/ThemeToggle";
@@ -15,6 +17,8 @@ const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/inbox", label: "Inbox", icon: Inbox },
   { to: "/accounts", label: "Accounts", icon: Mail },
+  { to: "/rules", label: "Rules", icon: Filter },
+  { to: "/topics", label: "Topics", icon: Tag },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

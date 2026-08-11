@@ -321,6 +321,17 @@ export default function Settings() {
                 />
               }
             />
+
+            <SettingRow
+              label="Auto-push tasks to Daybook"
+              description="Extracted tasks automatically push to Daybook after AI processing (no manual click)"
+              control={
+                <Toggle
+                  checked={settings.auto_push_tasks === true}
+                  onChange={(v) => updateSetting("auto_push_tasks", v)}
+                />
+              }
+            />
           </SettingsSection>
 
           {/* ─── Digest ─── */}

@@ -1,5 +1,6 @@
 import { Sparkles, AlertCircle } from "lucide-react";
 import { titleCase } from "../../lib/utils";
+import AIFeedbackButton from "./AIFeedbackButton";
 
 export default function AIInsightPanel({ email }) {
   if (!email.ai_processed_at) {
@@ -39,13 +40,19 @@ export default function AIInsightPanel({ email }) {
 
       <div className="ai-metadata">
         <div className="ai-metadata-row">
-          <span className="ai-metadata-label">Priority</span>
+          <span className="ai-metadata-label">
+            Priority
+            <AIFeedbackButton email={email} field="priority" currentValue={email.ai_priority} />
+          </span>
           <span className="ai-metadata-value">
             {titleCase(email.ai_priority || "normal")}
           </span>
         </div>
         <div className="ai-metadata-row">
-          <span className="ai-metadata-label">Category</span>
+          <span className="ai-metadata-label">
+            Category
+            <AIFeedbackButton email={email} field="category" currentValue={email.ai_category} />
+          </span>
           <span className="ai-metadata-value">
             {titleCase(email.ai_category || "other")}
           </span>

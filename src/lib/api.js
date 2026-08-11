@@ -173,4 +173,23 @@ export const pulseApi = {
   pushTravel: (emailId, override) =>
     api.post(`/pulse/push/travel/${emailId}`, { override }),
   pushPerson: (emailId) => api.post(`/pulse/push/person/${emailId}`),
+
+    // Rules
+  listRules: () => api.get("/pulse/rules"),
+  createRule: (data) => api.post("/pulse/rules", data),
+  updateRule: (id, data) => api.patch(`/pulse/rules/${id}`, data),
+  deleteRule: (id) => api.delete(`/pulse/rules/${id}`),
+
+  // Topics
+  listTopics: () => api.get("/pulse/topics"),
+  createTopic: (data) => api.post("/pulse/topics", data),
+  updateTopic: (id, data) => api.patch(`/pulse/topics/${id}`, data),
+  deleteTopic: (id) => api.delete(`/pulse/topics/${id}`),
+
+  // Feedback
+  sendFeedback: (data) => api.post("/pulse/feedback", data),
+  feedbackStats: () => api.get("/pulse/feedback/stats"),
+
+  // Memory
+  suggestedPeople: () => api.get("/pulse/memory/suggested-people"),
 };
