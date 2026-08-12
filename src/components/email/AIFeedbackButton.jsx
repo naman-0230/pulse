@@ -54,7 +54,7 @@ export default function AIFeedbackButton({ email, field, currentValue, threadId 
             border: "1px solid var(--line)",
             borderRadius: 8,
             padding: 6,
-            zIndex: 1000,
+            zIndex: 2000,
             boxShadow: "var(--shadow-lg)",
             minWidth: 140,
           }}
