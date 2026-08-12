@@ -18,6 +18,8 @@ import AIInsightPanel from "../components/email/AIInsightPanel";
 import ExtractedTasks from "../components/email/ExtractedTasks";
 import ExtractedEvents from "../components/email/ExtractedEvents";
 import DaybookSuggestions from "../components/email/DaybookSuggestions";
+import AIFeedbackButton from "../components/email/AIFeedbackButton";
+
 import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
 
@@ -479,13 +481,33 @@ export default function ThreadDetail() {
             )}
             <div className="ai-metadata">
               <div className="ai-metadata-row">
-                <span className="ai-metadata-label">Priority</span>
+                <span className="ai-metadata-label" style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  Priority
+                  {emails.length > 0 && (
+                    <AIFeedbackButton
+                      email={emails[emails.length - 1]}
+                      field="priority"
+                      currentValue={thread.ai_priority}
+                      threadId={id}
+                    />
+                  )}
+                </span>
                 <span className="ai-metadata-value">
                   {titleCase(thread.ai_priority || "normal")}
                 </span>
               </div>
               <div className="ai-metadata-row">
-                <span className="ai-metadata-label">Category</span>
+                <span className="ai-metadata-label" style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  Category
+                  {emails.length > 0 && (
+                    <AIFeedbackButton
+                      email={emails[emails.length - 1]}
+                      field="category"
+                      currentValue={thread.ai_category}
+                      threadId={id}
+                    />
+                  )}
+                </span>
                 <span className="ai-metadata-value">
                   {titleCase(thread.ai_category || "other")}
                 </span>
