@@ -13,32 +13,12 @@ export default function AIFeedbackButton({ email, field, currentValue, threadId 
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-  const btnRef = useRef(null);
-  const menuRef = useRef(null);
+  const ref = useRef(null);
 
-  // Compute menu position based on button location
-  useEffect(() => {
-    if (open && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
-      setPos({
-        top: rect.bottom + 4,
-        left: rect.left,
-      });
-    }
-  }, [open]);
-
-  // Close on outside click / escape
   useEffect(() => {
     if (!open) return;
     function onClick(e) {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(e.target) &&
-        !btnRef.current.contains(e.target)
-      ) {
-        setOpen(false);
-      }
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     }
     function onKey(e) {
       if (e.key === "Escape") setOpen(false);
@@ -72,9 +52,16 @@ export default function AIFeedbackButton({ email, field, currentValue, threadId 
   }
 
   return (
-    <>
+    <span
+      ref={ref}
+      style={{
+        position: "relative",
+        display: "inline-block",
+        zIndex: open ? 10000 : "auto",
+      }}
+    >
       <button
-        ref={btnRef}
+        type="button"
         className="ai-feedback-btn"
         onClick={() => setOpen(!open)}
         title="AI got this wrong?"
@@ -83,16 +70,15 @@ export default function AIFeedbackButton({ email, field, currentValue, threadId 
       </button>
       {open && (
         <div
-          ref={menuRef}
           style={{
-            position: "fixed",
-            top: pos.top,
-            left: pos.left,
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            marginTop: 4,
             background: "var(--paper)",
             border: "1px solid var(--line)",
             borderRadius: 8,
             padding: 6,
-            zIndex: 10000,
             boxShadow: "var(--shadow-lg)",
             minWidth: 140,
           }}
@@ -139,6 +125,6 @@ export default function AIFeedbackButton({ email, field, currentValue, threadId 
           </button>
         </div>
       )}
-    </>
+    </span>
   );
 }
