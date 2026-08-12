@@ -92,6 +92,28 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="page-header-actions">
+          {stats.pending > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                setSyncing(true);
+                try {
+                  const res = await pulseApi.processPending(50);
+                  toast.success(`Processed ${res.succeeded} pending emails`);
+                  invalidateThreads();
+                  invalidateDashboard();
+                } catch (err) {
+                  toast.error(err.message);
+                } finally {
+                  setSyncing(false);
+                }
+              }}
+              disabled={syncing}
+            >
+              Process {stats.pending} pending
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
