@@ -347,6 +347,26 @@ export default function ThreadDetail() {
               {thread.has_attachments && (
                 <StatusPill tone="normal">Attachments</StatusPill>
               )}
+              {[...new Set(emails.flatMap((e) => e.matched_topic_names || []))].map((topic) => (
+                <span
+                  key={topic}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    padding: "3px 10px",
+                    background: "var(--accent-soft)",
+                    color: "var(--accent-strong)",
+                    borderRadius: 999,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: "0.02em",
+                  }}
+                  title={`Matched topic: ${topic}`}
+                >
+                  # {topic}
+                </span>
+              ))}
             </div>
           </div>
 

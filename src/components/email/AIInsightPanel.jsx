@@ -40,7 +40,7 @@ export default function AIInsightPanel({ email }) {
 
       <div className="ai-metadata">
         <div className="ai-metadata-row">
-          <span className="ai-metadata-label">
+          <span className="ai-metadata-label" style={{ display: "flex", alignItems: "center", gap: 4 }}>
             Priority
             <AIFeedbackButton email={email} field="priority" currentValue={email.ai_priority} />
           </span>
@@ -48,8 +48,8 @@ export default function AIInsightPanel({ email }) {
             {titleCase(email.ai_priority || "normal")}
           </span>
         </div>
-        <div className="ai-metadata-row">
-          <span className="ai-metadata-label">
+                <div className="ai-metadata-row">
+          <span className="ai-metadata-label" style={{ display: "flex", alignItems: "center", gap: 4 }}>
             Category
             <AIFeedbackButton email={email} field="category" currentValue={email.ai_category} />
           </span>
