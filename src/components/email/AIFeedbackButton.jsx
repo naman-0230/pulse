@@ -48,13 +48,13 @@ export default function AIFeedbackButton({ email, field, currentValue, threadId 
           style={{
             position: "absolute",
             top: "100%",
-            right: 0,
+            left: 0,
             marginTop: 4,
             background: "var(--paper)",
             border: "1px solid var(--line)",
             borderRadius: 8,
             padding: 6,
-            zIndex: 50,
+            zIndex: 1000,
             boxShadow: "var(--shadow-lg)",
             minWidth: 140,
           }}
