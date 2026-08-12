@@ -351,9 +351,12 @@ function PersonSuggestion({ email }) {
   const [sent, setSent] = useState(
     (email.linked_person_ids || []).length > 0 || wasSent(email.id, "person")
   );
+  // Also check if sender already exists in Daybook People (even if not explicitly linked to this email)
+  const alreadyExistsInDaybook = email.sender_exists_in_daybook === true;
 
   if (email.is_automated) return null;
   if (sent) return null;
+  if (alreadyExistsInDaybook) return null;
 
   function handleOpen() {
     openInDaybook("person", {
