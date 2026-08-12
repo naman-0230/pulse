@@ -196,6 +196,7 @@
   padding: var(--sp-5);
   animation: fadeInUp var(--t-med) both;
   animation-delay: 120ms;
+  overflow: visible;
 }
 
 .ai-panel-header {
