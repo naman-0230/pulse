@@ -13,6 +13,8 @@ import Accounts from "./pages/Accounts";
 import Settings from "./pages/Settings";
 import Rules from "./pages/Rules";
 import Topics from "./pages/Topics";
+import Digests from "./pages/Digests";
+
 import { initTheme } from "./lib/theme";
 
 function AnimatedRoutes() {
@@ -27,6 +29,7 @@ function AnimatedRoutes() {
         <Route path="/accounts" element={<PageTransition><Accounts /></PageTransition>} />
         <Route path="/rules" element={<PageTransition><Rules /></PageTransition>} />
         <Route path="/topics" element={<PageTransition><Topics /></PageTransition>} />
+        <Route path="/digests" element={<PageTransition><Digests /></PageTransition>} />
         <Route path="/settings" element={<PageTransition><Settings /></PageTransition>} />
       </Routes>
     </AnimatePresence>

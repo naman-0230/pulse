@@ -15,6 +15,7 @@ import "./styles/actions.css";
 import "./styles/auth.css";
 import "./styles/suggestions.css";
 import "./styles/memory.css";
+import "./styles/digests.css";
 
 import App from "./App.jsx";
 

@@ -192,4 +192,17 @@ export const pulseApi = {
 
   // Memory
   suggestedPeople: () => api.get("/pulse/memory/suggested-people"),
+
+    // Digest extended
+  eveningDigest: (force = false) =>
+    api.get(`/pulse/digest/evening${force ? "?force=true" : ""}`),
+  weeklyDigest: (force = false) =>
+    api.get(`/pulse/digest/weekly${force ? "?force=true" : ""}`),
+  monthlyDigest: (force = false) =>
+    api.get(`/pulse/digest/monthly${force ? "?force=true" : ""}`),
+  listDigestsByType: (type, limit = 30) =>
+    api.get(`/pulse/digest?type=${type}&limit=${limit}`),
+
+  // Nudges
+  getNudges: () => api.get("/pulse/nudges"),
 };

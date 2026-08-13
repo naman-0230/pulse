@@ -7,6 +7,7 @@ import {
   LogOut,
   Filter,
   Tag,
+  BarChart3,
 } from "lucide-react";
 import Logo from "../shared/Logo";
 import ThemeToggle from "../shared/ThemeToggle";
@@ -16,6 +17,7 @@ import { logout } from "../../lib/auth";
 const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/inbox", label: "Inbox", icon: Inbox },
+  { to: "/digests", label: "Digests", icon: BarChart3 },
   { to: "/accounts", label: "Accounts", icon: Mail },
   { to: "/rules", label: "Rules", icon: Filter },
   { to: "/topics", label: "Topics", icon: Tag },

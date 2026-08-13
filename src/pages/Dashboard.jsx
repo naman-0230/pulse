@@ -10,6 +10,8 @@ import DigestCard from "../components/dashboard/DigestCard";
 import StatsGrid from "../components/dashboard/StatsGrid";
 import UrgentList from "../components/dashboard/UrgentList";
 import RecentEmails from "../components/dashboard/RecentEmails";
+import NudgeBanner from "../components/dashboard/NudgeBanner";
+import QuickQueries from "../components/dashboard/QuickQueries";
 
 function greeting() {
   const h = new Date().getHours();
@@ -131,6 +133,14 @@ export default function Dashboard() {
         </div>
       </div>
 
+            <NudgeBanner />
+      <QuickQueries />
+
+      <div className="dashboard-grid">
+        <DigestCard digest={digest} loading={loading} />
+        <StatsGrid stats={stats} loading={loading} />
+      </div>
+      
       <div className="dashboard-grid">
         <DigestCard digest={digest} loading={loading} />
         <StatsGrid stats={stats} loading={loading} />
