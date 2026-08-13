@@ -2,7 +2,7 @@
  * API wrapper for Pulse backend
  * Handles auth token, error handling, JSON parsing
  */
-
+export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
 const TOKEN_KEY = "pulse_auth_token";
 
@@ -215,4 +215,8 @@ export const pulseApi = {
   // Nudge dismissal
   dismissNudge: (nudgeId, reappearAfter = null) =>
     api.post("/pulse/nudges/dismiss", { nudge_id: nudgeId, reappear_after: reappearAfter }),
+
+    // Attachments
+  attachmentDownloadUrl: (attachmentId) =>
+    `${API_URL}/pulse/attachments/${attachmentId}/download`,
 };

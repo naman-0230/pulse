@@ -18,6 +18,7 @@ import AIInsightPanel from "../components/email/AIInsightPanel";
 import ExtractedTasks from "../components/email/ExtractedTasks";
 import ExtractedEvents from "../components/email/ExtractedEvents";
 import DaybookSuggestions from "../components/email/DaybookSuggestions";
+import AttachmentList from "../components/email/AttachmentList";
 import AIFeedbackButton from "../components/email/AIFeedbackButton";
 
 import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
@@ -556,6 +557,12 @@ export default function ThreadDetail() {
                   linked_event_ids: emails.flatMap((e) => e.linked_event_ids || []),
                 }}
               />
+              {emails.some((e) => e.attachments?.length > 0) && (
+                <AttachmentList
+                  attachments={emails.flatMap((e) => e.attachments || [])}
+                  category={thread.ai_category}
+                />
+              )}
             </>
           )}
         </div>

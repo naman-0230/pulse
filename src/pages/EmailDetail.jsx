@@ -109,7 +109,7 @@ export default function EmailDetail() {
             pushing={pushing}
           />
           <ExtractedEvents email={email} />
-          <AttachmentList attachments={attachments} />
+          <AttachmentList attachments={attachments} category={email?.ai_category} />
         </div>
       </div>
     </>
