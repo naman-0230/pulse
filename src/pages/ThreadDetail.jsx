@@ -31,6 +31,8 @@ function MessageBodyToggle({ email }) {
 
   const textContent = email.body_cleaned || email.body_text || email.snippet;
   const htmlContent = email.body_html;
+  const attachments = email.attachments || [];
+  const hasContent = Boolean(textContent?.trim()) || hasHtml;
 
   return (
     <>
@@ -50,22 +52,89 @@ function MessageBodyToggle({ email }) {
           </button>
         </div>
       )}
-      {mode === "html" && htmlContent ? (
-        <div
-          className="email-body-html-wrap"
-          dangerouslySetInnerHTML={{ __html: htmlContent }}
-        />
+
+      {hasContent ? (
+        mode === "html" && htmlContent ? (
+          <div
+            className="email-body-html-wrap"
+            dangerouslySetInnerHTML={{ __html: htmlContent }}
+          />
+        ) : (
+          <div
+            style={{
+              fontSize: 13,
+              lineHeight: 1.6,
+              color: "var(--ink-2)",
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+            }}
+          >
+            {textContent}
+          </div>
+        )
       ) : (
         <div
           style={{
+            padding: "var(--sp-4)",
+            background: "var(--soft)",
+            borderRadius: "var(--radius-sm)",
+            color: "var(--muted)",
             fontSize: 13,
-            lineHeight: 1.6,
-            color: "var(--ink-2)",
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-word",
+            fontStyle: "italic",
+            textAlign: "center",
           }}
         >
-          {textContent}
+          No text content
+        </div>
+      )}
+
+      {/* Attachment indicators in message body */}
+      {attachments.length > 0 && (
+        <div
+          style={{
+            marginTop: "var(--sp-3)",
+            padding: "var(--sp-3)",
+            background: "var(--soft)",
+            borderRadius: "var(--radius-sm)",
+            border: "1px solid var(--soft-line)",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 10,
+              color: "var(--muted)",
+              textTransform: "uppercase",
+              letterSpacing: "0.1em",
+              fontWeight: 600,
+              marginBottom: 6,
+            }}
+          >
+            📎 {attachments.length} attachment{attachments.length === 1 ? "" : "s"}
+          </div>
+          {attachments.map((att, i) => (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: 12,
+                color: "var(--ink-2)",
+                padding: "3px 0",
+              }}
+            >
+              <span>{att.filename}</span>
+              <span style={{ color: "var(--muted)", fontFamily: "var(--font-mono)" }}>
+                {att.size_bytes < 1024
+                  ? `${att.size_bytes} B`
+                  : att.size_bytes < 1024 * 1024
+                  ? `${(att.size_bytes / 1024).toFixed(1)} KB`
+                  : `${(att.size_bytes / (1024 * 1024)).toFixed(1)} MB`}
+              </span>
+            </div>
+          ))}
+          <div style={{ marginTop: 6, fontSize: 11, color: "var(--muted)" }}>
+            → See sidebar for download options
+          </div>
         </div>
       )}
     </>
