@@ -12,6 +12,7 @@ import UrgentList from "../components/dashboard/UrgentList";
 import RecentEmails from "../components/dashboard/RecentEmails";
 import NudgeBanner from "../components/dashboard/NudgeBanner";
 import QuickQueries from "../components/dashboard/QuickQueries";
+import UsageWarningBanner from "../components/dashboard/UsageWarningBanner";
 
 function greeting() {
   const h = new Date().getHours();
@@ -132,7 +133,8 @@ export default function Dashboard() {
           </Button>
         </div>
       </div>
-
+      
+      <UsageWarningBanner />
       <NudgeBanner />
       <QuickQueries />
 

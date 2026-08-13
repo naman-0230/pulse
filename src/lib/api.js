@@ -205,4 +205,14 @@ export const pulseApi = {
 
   // Nudges
   getNudges: () => api.get("/pulse/nudges"),
+
+    // Usage
+  getUsageState: () => api.get("/pulse/usage/state"),
+  getUsageHistory: (days = 14) => api.get(`/pulse/usage/history?days=${days}`),
+  getUsageBreakdown: (days = 7) => api.get(`/pulse/usage/by-operation?days=${days}`),
+  getUsageProjection: () => api.get("/pulse/usage/projection"),
+
+  // Nudge dismissal
+  dismissNudge: (nudgeId, reappearAfter = null) =>
+    api.post("/pulse/nudges/dismiss", { nudge_id: nudgeId, reappear_after: reappearAfter }),
 };

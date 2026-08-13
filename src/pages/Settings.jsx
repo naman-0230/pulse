@@ -369,10 +369,22 @@ export default function Settings() {
           <SettingsSection
             id="usage"
             icon={Activity}
-            title="AI Usage"
-            description="How much AI processing you've used."
+            title="AI Usage & Cost Control"
+            description="How much AI processing you've used and how to control it."
           >
-            <UsageStatsCard />
+            <SettingRow
+              label="Budget mode"
+              description="Always use the fast model (5x cheaper, slight quality reduction). Useful for high-volume days."
+              control={
+                <Toggle
+                  checked={settings.budget_mode === true}
+                  onChange={(v) => updateSetting("budget_mode", v)}
+                />
+              }
+            />
+            <div style={{ marginTop: "var(--sp-4)" }}>
+              <UsageStatsCard />
+            </div>
           </SettingsSection>
 
           {/* ─── Danger ─── */}
