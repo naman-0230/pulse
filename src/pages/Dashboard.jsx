@@ -133,18 +133,15 @@ export default function Dashboard() {
         </div>
       </div>
 
-            <NudgeBanner />
+      <NudgeBanner />
       <QuickQueries />
 
       <div className="dashboard-grid">
         <DigestCard digest={digest} loading={loading} />
         <StatsGrid stats={stats} loading={loading} />
       </div>
-      
-      <div className="dashboard-grid">
-        <DigestCard digest={digest} loading={loading} />
-        <StatsGrid stats={stats} loading={loading} />
-      </div>
+
+
 
       <div className="section-title">
         <h2>Urgent</h2>
