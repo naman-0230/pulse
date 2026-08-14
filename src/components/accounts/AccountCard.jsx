@@ -46,9 +46,26 @@ export default function AccountCard({
           </span>
         </div>
         <div className="account-meta-row">
-          <span className="account-meta-label">Connected</span>
-          <span className="account-meta-value">
-            {relativeTime(account.created_at)}
+          <span className="account-meta-label">Real-time</span>
+          <span
+            className="account-meta-value"
+            style={{
+              color: account.watch_active ? "var(--success)" : "var(--muted)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: account.watch_active ? "var(--success)" : "var(--muted-2)",
+                display: "inline-block",
+              }}
+            />
+            {account.watch_active ? "Active" : "Off"}
           </span>
         </div>
       </div>
