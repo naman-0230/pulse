@@ -1,11 +1,14 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Outlet,
+  ScrollRestoration,
+} from "react-router-dom";
 import { ToastProvider } from "./components/shared/Toast";
 import { DialogProvider } from "./components/shared/Dialog";
 import AppShell from "./components/layout/AppShell";
 import AuthGate from "./components/auth/AuthGate";
-import PageTransition from "./components/shared/PageTransition";
 import InstallPrompt from "./components/shared/InstallPrompt";
 import UpdateBanner from "./components/shared/UpdateBanner";
 import OfflineBanner from "./components/shared/OfflineBanner";
@@ -21,47 +24,52 @@ import Digests from "./pages/Digests";
 import Onboarding from "./pages/Onboarding";
 import { initTheme } from "./lib/theme";
 
-function AnimatedRoutes() {
-  const location = useLocation();
-  const onboardingDone = localStorage.getItem("pulse_onboarding_done") === "true";
-
+/**
+ * Root layout — wraps every page with providers, shell, scroll restore
+ */
+function RootLayout() {
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/" element={<PageTransition><Dashboard /></PageTransition>} />
-        <Route path="/inbox" element={<PageTransition><Inbox /></PageTransition>} />
-        <Route path="/email/:id" element={<PageTransition><EmailDetail /></PageTransition>} />
-        <Route path="/thread/:id" element={<PageTransition><ThreadDetail /></PageTransition>} />
-        <Route path="/accounts" element={<PageTransition><Accounts /></PageTransition>} />
-        <Route path="/rules" element={<PageTransition><Rules /></PageTransition>} />
-        <Route path="/topics" element={<PageTransition><Topics /></PageTransition>} />
-        <Route path="/digests" element={<PageTransition><Digests /></PageTransition>} />
-        <Route path="/settings" element={<PageTransition><Settings /></PageTransition>} />
-      </Routes>
-    </AnimatePresence>
+    <ToastProvider>
+      <DialogProvider>
+        <OfflineBanner />
+        <UpdateBanner />
+        <AuthGate>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        </AuthGate>
+        <InstallPrompt />
+        <ScrollRestoration
+          getKey={(location) => location.pathname + location.search}
+        />
+      </DialogProvider>
+    </ToastProvider>
   );
 }
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <RootLayout />,
+    children: [
+      { index: true, element: <Dashboard /> },
+      { path: "inbox", element: <Inbox /> },
+      { path: "email/:id", element: <EmailDetail /> },
+      { path: "thread/:id", element: <ThreadDetail /> },
+      { path: "accounts", element: <Accounts /> },
+      { path: "rules", element: <Rules /> },
+      { path: "topics", element: <Topics /> },
+      { path: "digests", element: <Digests /> },
+      { path: "settings", element: <Settings /> },
+      { path: "onboarding", element: <Onboarding /> },
+    ],
+  },
+]);
 
 export default function App() {
   useEffect(() => {
     initTheme();
   }, []);
 
-  return (
-    <ToastProvider>
-      <DialogProvider>
-        <BrowserRouter>
-        <OfflineBanner />
-        <UpdateBanner />
-        <AuthGate>
-          <AppShell>
-            <AnimatedRoutes />
-          </AppShell>
-        </AuthGate>
-          <InstallPrompt />
-        </BrowserRouter>
-      </DialogProvider>
-    </ToastProvider>
-  );
+  return <RouterProvider router={router} />;
 }
