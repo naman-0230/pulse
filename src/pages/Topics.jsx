@@ -12,7 +12,7 @@ import { useDialog } from "../components/shared/Dialog";
 
 function TopicForm({ initial, onCancel, onSaved }) {
   const toast = useToast();
-  const dialog = useDialog();
+
   const [topic, setTopic] = useState(initial?.topic || "");
   const [description, setDescription] = useState(initial?.description || "");
   const [keywords, setKeywords] = useState((initial?.keywords || []).join(", "));
@@ -105,6 +105,7 @@ function TopicForm({ initial, onCancel, onSaved }) {
 
 export default function Topics() {
   const toast = useToast();
+    const dialog = useDialog();
   const { data, loading } = useCachedFetch("topics:list", () => pulseApi.listTopics());
   const topics = data?.topics || [];
   const [addingNew, setAddingNew] = useState(false);

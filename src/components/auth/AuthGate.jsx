@@ -12,12 +12,26 @@ export default function AuthGate({ children }) {
       const status = await checkAuthStatus();
       setState({ loading: false, ...status });
     } catch (err) {
-      setState({
-        loading: false,
-        authenticated: false,
-        setup: false,
-        error: err.message,
-      });
+      // Offline or network error — check if we have a stored token
+      const hasToken = !!localStorage.getItem("pulse_auth_token");
+      if (hasToken) {
+        // Assume authenticated when offline — better UX than forcing re-login
+        setState({
+          loading: false,
+          authenticated: true,
+          setup: true,
+          totpVerified: true,
+          hasToken: true,
+          offline: true,
+        });
+      } else {
+        setState({
+          loading: false,
+          authenticated: false,
+          setup: false,
+          error: err.message,
+        });
+      }
     }
   }
 
