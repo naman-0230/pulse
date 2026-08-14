@@ -420,6 +420,12 @@
     flex-direction: column;
     align-items: stretch;
     overflow: visible;
+    padding: var(--sp-2);
+    gap: var(--sp-2);
+  }
+  .inbox-search {
+    min-width: 0;
+    width: 100%;
   }
   .inbox-filters {
     flex-wrap: nowrap;
@@ -427,9 +433,22 @@
     overflow-y: visible;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    padding-bottom: 2px;
+    /* Fade edge indicator */
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+    mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
   }
   .inbox-filters::-webkit-scrollbar {
     display: none;
+  }
+  .filter-chip,
+  .dropdown-trigger {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+  .filter-divider {
+    flex-shrink: 0;
   }
   .email-item {
     grid-template-columns: auto 32px minmax(0, 1fr);

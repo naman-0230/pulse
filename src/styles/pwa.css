@@ -5,8 +5,8 @@
 .install-prompt {
   position: fixed;
   bottom: var(--sp-4);
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--sp-3);
+  right: var(--sp-3);
   z-index: 200;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -16,9 +16,25 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  max-width: 90vw;
-  width: 400px;
+  max-width: 400px;
+  margin: 0 auto;
   animation: fadeInUp var(--t-med) both;
+}
+
+@media (max-width: 500px) {
+  .install-prompt {
+    bottom: calc(var(--bottom-nav-h) + var(--sp-3));
+    left: var(--sp-3);
+    right: var(--sp-3);
+    max-width: none;
+    padding: var(--sp-3);
+  }
+  .install-prompt-title {
+    font-size: 12px;
+  }
+  .install-prompt-subtitle {
+    font-size: 10px;
+  }
 }
 
 .install-prompt-icon {
