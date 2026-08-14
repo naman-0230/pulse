@@ -27,9 +27,17 @@ export default function Dashboard() {
   const toast = useToast();
   const [syncing, setSyncing] = useState(false);
 
+  // Show evening digest after 5pm, morning digest before
+  const hour = new Date().getHours();
+  const showEvening = hour >= 17;
+  const digestKey = showEvening ? "dashboard:digest:evening" : "dashboard:digest:today";
+  const digestFetcher = showEvening 
+    ? () => pulseApi.eveningDigest().catch(() => pulseApi.todayDigest())
+    : () => pulseApi.todayDigest();
+  
   const { data: digest, loading: loadingDigest } = useCachedFetch(
-    "dashboard:digest:today",
-    () => pulseApi.todayDigest()
+    digestKey,
+    digestFetcher
   );
 
   const { data: urgentData, loading: loadingUrgent } = useCachedFetch(

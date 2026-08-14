@@ -12,7 +12,7 @@ export default function DigestCard({ digest, loading }) {
       <div className="digest-card-header">
         <div className="digest-card-eyebrow">
           <span className="digest-card-eyebrow-dot" />
-          Today's briefing
+          {digest?.digest_type === "evening" ? "Evening wrap-up" : "Today's briefing"}
         </div>
         <Sparkles size={16} style={{ color: "var(--accent-fg)" }} />
       </div>
