@@ -44,6 +44,7 @@ export default function Onboarding() {
     if (step === 1) {
       // Connect Gmail
       try {
+        
         const res = await pulseApi.connectAccountUrl();
         window.open(res.url, "_blank", "width=600,height=700");
         // Move to next after opening
