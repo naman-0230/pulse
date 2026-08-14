@@ -20,10 +20,12 @@ import SettingRow from "../components/settings/SettingRow";
 import PrivacyModeSelector from "../components/settings/PrivacyModeSelector";
 import UsageStatsCard from "../components/settings/UsageStatsCard";
 import { triggerInstall, isRunningAsPWA } from "../lib/pwa";
+import NotificationSettings from "../components/settings/NotificationSettings";
 import { useDialog } from "../components/shared/Dialog";
 
 const SECTIONS = [
   { id: "privacy", label: "Privacy", icon: Shield },
+  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "autosync", label: "Auto-sync", icon: RefreshCw },
   { id: "processing", label: "Processing", icon: Filter },
   { id: "digest", label: "Digest", icon: Bell },
@@ -217,6 +219,19 @@ export default function Settings() {
                 }
               />
             </div>
+          </SettingsSection>
+
+          {/* ─── Notifications ─── */}
+          <SettingsSection
+            id="notifications"
+            icon={Bell}
+            title="Notifications"
+            description="Push alerts for urgent emails, digests, and reminders."
+          >
+            <NotificationSettings
+              settings={settings}
+              updateSetting={updateSetting}
+            />
           </SettingsSection>
 
           {/* ─── Auto-sync ─── */}
