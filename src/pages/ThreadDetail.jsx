@@ -23,6 +23,7 @@ import AIFeedbackButton from "../components/email/AIFeedbackButton";
 
 import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
+import { useDialog } from "../components/shared/Dialog";
 
 function MessageBodyToggle({ email }) {
   const hasHtml = Boolean(email.body_html);
@@ -144,6 +145,7 @@ function MessageBodyToggle({ email }) {
 export default function ThreadDetail() {
   const { id } = useParams();
   const toast = useToast();
+  const dialog = useDialog();
   const [expanded, setExpanded] = useState({});
   const [regenerating, setRegenerating] = useState(false);
   const [pushing, setPushing] = useState(false);
@@ -234,7 +236,12 @@ export default function ThreadDetail() {
   }
 
   async function handleArchive() {
-    if (!confirm("Archive this conversation?")) return;
+    const ok = await dialog.confirm({
+      title: "Archive this conversation?",
+      message: "This thread will be removed from your inbox but stays accessible via the Archived view.",
+      confirmLabel: "Archive",
+    });
+    if (!ok) return;
     setActionPending("archive");
     try {
       await pulseApi.archiveThread(id);

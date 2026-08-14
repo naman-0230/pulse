@@ -1,0 +1,167 @@
+/* ================================================================
+   PULSE — PWA (install prompt, offline banner, update banner)
+   ================================================================ */
+
+.install-prompt {
+  position: fixed;
+  bottom: var(--sp-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 90vw;
+  width: 400px;
+  animation: fadeInUp var(--t-med) both;
+}
+
+.install-prompt-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-strong);
+  color: var(--accent-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.install-prompt-text {
+  flex: 1;
+  min-width: 0;
+}
+.install-prompt-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.install-prompt-subtitle {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.install-prompt-actions {
+  display: flex;
+  gap: 6px;
+}
+
+@media (max-width: 500px) {
+  .install-prompt {
+    bottom: calc(var(--bottom-nav-h) + var(--sp-3));
+    width: calc(100vw - var(--sp-4) * 2);
+    max-width: 400px;
+  }
+}
+
+/* ─── Update Banner ─── */
+.update-banner {
+  position: fixed;
+  top: var(--sp-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
+  animation: fadeInDown var(--t-med) both;
+  font-size: 13px;
+}
+
+.update-banner-button {
+  background: var(--accent-strong);
+  color: var(--accent-fg);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ─── Offline Banner ─── */
+.offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  background: var(--warn);
+  color: white;
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  animation: fadeInDown var(--t-med) both;
+}
+
+/* ─── Onboarding ─── */
+.onboarding-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+  background: var(--canvas);
+}
+.onboarding-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-8);
+  max-width: 480px;
+  width: 100%;
+  animation: scaleIn var(--t-med);
+}
+.onboarding-steps {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: var(--sp-4);
+}
+.onboarding-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: all var(--t-med);
+}
+.onboarding-step-dot.is-active {
+  background: var(--accent-strong);
+  width: 24px;
+  border-radius: 999px;
+}
+.onboarding-step-dot.is-done {
+  background: var(--success);
+}
+.onboarding-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: center;
+  margin-bottom: var(--sp-2);
+}
+.onboarding-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: var(--sp-5);
+  line-height: 1.6;
+}
+.onboarding-actions {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: space-between;
+  margin-top: var(--sp-6);
+}

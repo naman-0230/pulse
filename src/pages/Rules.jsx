@@ -9,9 +9,11 @@ import LoadingSpinner from "../components/shared/LoadingSpinner";
 import EmptyState from "../components/shared/EmptyState";
 import CreateRuleModal from "../components/email/CreateRuleModal";
 import { Filter } from "lucide-react";
+import { useDialog } from "../components/shared/Dialog";
 
 export default function Rules() {
   const toast = useToast();
+  const dialog = useDialog();
   const { data, loading } = useCachedFetch("rules:list", () =>
     pulseApi.listRules()
   );
@@ -20,7 +22,13 @@ export default function Rules() {
   const [editingRule, setEditingRule] = useState(null);
 
   async function handleDelete(rule) {
-    if (!confirm(`Delete rule for "${rule.match_pattern}"?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete rule?",
+      message: `The rule for "${rule.match_pattern}" will be removed permanently.`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await pulseApi.deleteRule(rule.id);
       toast.success("Rule deleted");

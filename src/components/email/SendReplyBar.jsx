@@ -4,9 +4,11 @@ import Button from "../shared/Button";
 import { useToast } from "../shared/Toast";
 import { pulseApi } from "../../lib/api";
 import { invalidateEmail, invalidateThread } from "../../lib/cache";
+import { useDialog } from "../shared/Dialog";
 
 export default function SendReplyBar({ email, threadId }) {
   const toast = useToast();
+  const dialog = useDialog();
   const originalDraft = email.ai_reply_draft || "";
   const [draft, setDraft] = useState(originalDraft);
   const [sending, setSending] = useState(false);
@@ -21,9 +23,12 @@ export default function SendReplyBar({ email, threadId }) {
       toast.error("Reply is empty");
       return;
     }
-    if (!confirm(`Send this reply to ${email.from_name || email.from_email}?`)) {
-      return;
-    }
+    const ok = await dialog.confirm({
+      title: "Send reply?",
+      message: `Reply will be sent to ${email.from_name || email.from_email}.`,
+      confirmLabel: "Send",
+    });
+    if (!ok) return;
     setSending(true);
     try {
       const res = await pulseApi.sendReply(email.id, draft);

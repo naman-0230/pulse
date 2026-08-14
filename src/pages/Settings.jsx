@@ -19,6 +19,8 @@ import SettingsSection from "../components/settings/SettingsSection";
 import SettingRow from "../components/settings/SettingRow";
 import PrivacyModeSelector from "../components/settings/PrivacyModeSelector";
 import UsageStatsCard from "../components/settings/UsageStatsCard";
+import { triggerInstall, isRunningAsPWA } from "../lib/pwa";
+import { useDialog } from "../components/shared/Dialog";
 
 const SECTIONS = [
   { id: "privacy", label: "Privacy", icon: Shield },
@@ -26,11 +28,13 @@ const SECTIONS = [
   { id: "processing", label: "Processing", icon: Filter },
   { id: "digest", label: "Digest", icon: Bell },
   { id: "usage", label: "AI Usage", icon: Activity },
+  { id: "app", label: "App", icon: Sparkles },
   { id: "danger", label: "Danger zone", icon: AlertTriangle },
 ];
 
 export default function Settings() {
   const toast = useToast();
+  const dialog = useDialog();
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
     const [autoSync, setAutoSync] = useState(null);
@@ -129,9 +133,12 @@ export default function Settings() {
   }
 
   async function handleReprocessAll() {
-    if (!confirm("Re-process ALL processed emails? This will run AI on every email again and may take a while.")) {
-      return;
-    }
+    const ok = await dialog.confirm({
+      title: "Re-process all emails?",
+      message: "AI will run on every email again. This may take a while and use significant tokens.",
+      confirmLabel: "Re-process",
+    });
+    if (!ok) return;
     toast.info("Re-processing all emails... this may take several minutes.");
     // Backend endpoint would need to be added; for now just trigger pending
     try {
@@ -143,9 +150,13 @@ export default function Settings() {
   }
 
   async function handleClearProcessed() {
-    if (!confirm("Clear AI processing on all emails? They will be marked pending again. Raw emails are NOT deleted.")) {
-      return;
-    }
+    const ok = await dialog.confirm({
+      title: "Clear AI data?",
+      message: "All AI-generated summaries, categories, and tasks will be removed. Raw emails are kept. Emails will be marked pending.",
+      confirmLabel: "Clear",
+      danger: true,
+    });
+    if (!ok) return;
     toast.info("This feature will be added later.");
   }
 
@@ -385,6 +396,41 @@ export default function Settings() {
             <div style={{ marginTop: "var(--sp-4)" }}>
               <UsageStatsCard />
             </div>
+          </SettingsSection>
+
+                    {/* ─── App ─── */}
+          <SettingsSection
+            id="app"
+            icon={Sparkles}
+            title="App"
+            description="Install Pulse as a native app on your device."
+          >
+            <SettingRow
+              label="Install to home screen"
+              description={
+                isRunningAsPWA()
+                  ? "Pulse is already installed and running as an app."
+                  : "Faster access, works offline, feels native."
+              }
+              control={
+                <Button
+                  variant="accent"
+                  size="sm"
+                  onClick={async () => {
+                    const res = await triggerInstall();
+                    if (res.outcome === "unavailable") {
+                      dialog.alert({
+                        title: "Install not available",
+                        message: "Use your browser menu → 'Install Pulse' or 'Add to Home Screen' instead.",
+                      });
+                    }
+                  }}
+                  disabled={isRunningAsPWA()}
+                >
+                  {isRunningAsPWA() ? "Installed" : "Install"}
+                </Button>
+              }
+            />
           </SettingsSection>
 
           {/* ─── Danger ─── */}

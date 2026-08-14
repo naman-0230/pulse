@@ -1,10 +1,14 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ToastProvider } from "./components/shared/Toast";
+import { DialogProvider } from "./components/shared/Dialog";
 import AppShell from "./components/layout/AppShell";
 import AuthGate from "./components/auth/AuthGate";
 import PageTransition from "./components/shared/PageTransition";
+import InstallPrompt from "./components/shared/InstallPrompt";
+import UpdateBanner from "./components/shared/UpdateBanner";
+import OfflineBanner from "./components/shared/OfflineBanner";
 import Dashboard from "./pages/Dashboard";
 import Inbox from "./pages/Inbox";
 import EmailDetail from "./pages/EmailDetail";
@@ -14,14 +18,17 @@ import Settings from "./pages/Settings";
 import Rules from "./pages/Rules";
 import Topics from "./pages/Topics";
 import Digests from "./pages/Digests";
-
+import Onboarding from "./pages/Onboarding";
 import { initTheme } from "./lib/theme";
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const onboardingDone = localStorage.getItem("pulse_onboarding_done") === "true";
+
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
+        <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/" element={<PageTransition><Dashboard /></PageTransition>} />
         <Route path="/inbox" element={<PageTransition><Inbox /></PageTransition>} />
         <Route path="/email/:id" element={<PageTransition><EmailDetail /></PageTransition>} />
@@ -43,13 +50,18 @@ export default function App() {
 
   return (
     <ToastProvider>
-      <BrowserRouter>
+      <DialogProvider>
+        <BrowserRouter>
+        <OfflineBanner />
+        <UpdateBanner />
         <AuthGate>
           <AppShell>
             <AnimatedRoutes />
           </AppShell>
         </AuthGate>
-      </BrowserRouter>
+          <InstallPrompt />
+        </BrowserRouter>
+      </DialogProvider>
     </ToastProvider>
   );
 }

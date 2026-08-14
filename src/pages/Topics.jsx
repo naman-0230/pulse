@@ -8,9 +8,11 @@ import Button from "../components/shared/Button";
 import Toggle from "../components/shared/Toggle";
 import LoadingSpinner from "../components/shared/LoadingSpinner";
 import EmptyState from "../components/shared/EmptyState";
+import { useDialog } from "../components/shared/Dialog";
 
 function TopicForm({ initial, onCancel, onSaved }) {
   const toast = useToast();
+  const dialog = useDialog();
   const [topic, setTopic] = useState(initial?.topic || "");
   const [description, setDescription] = useState(initial?.description || "");
   const [keywords, setKeywords] = useState((initial?.keywords || []).join(", "));
@@ -109,7 +111,13 @@ export default function Topics() {
   const [editingId, setEditingId] = useState(null);
 
   async function handleDelete(topic) {
-    if (!confirm(`Delete topic "${topic.topic}"?`)) return;
+    const ok = await dialog.confirm({
+      title: "Delete topic?",
+      message: `"${topic.topic}" will be removed. Emails matching this topic will no longer get boosted priority.`,
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await pulseApi.deleteTopic(topic.id);
       toast.success("Topic deleted");
