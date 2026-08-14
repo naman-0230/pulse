@@ -125,6 +125,7 @@ export default function NotificationSettings({ settings, updateSetting }) {
             }
           />
 
+          {/* Per-priority toggles */}
           <div
             style={{
               margin: 'var(--sp-4) 0',
@@ -143,29 +144,83 @@ export default function NotificationSettings({ settings, updateSetting }) {
                 marginBottom: 8,
               }}
             >
-              What triggers a notification
+              Notify by priority
             </div>
 
             <SettingRow
-              label="Urgent emails"
-              description="AI-marked urgent emails always notify"
+              label="🔴 Urgent"
+              description="Emails AI marks as urgent"
               control={
                 <Toggle
-                  checked={settings.notify_urgent !== false}
-                  onChange={(v) => updateSetting('notify_urgent', v)}
+                  checked={settings.notify_priority_urgent !== false}
+                  onChange={(v) => updateSetting('notify_priority_urgent', v)}
                 />
               }
             />
             <SettingRow
-              label="High priority (action needed)"
-              description="High-priority emails that need your response"
+              label="🟠 High"
+              description="High priority emails"
               control={
                 <Toggle
-                  checked={settings.notify_high_action !== false}
-                  onChange={(v) => updateSetting('notify_high_action', v)}
+                  checked={settings.notify_priority_high !== false}
+                  onChange={(v) => updateSetting('notify_priority_high', v)}
                 />
               }
             />
+            <SettingRow
+              label="📧 Normal"
+              description="Regular emails"
+              control={
+                <Toggle
+                  checked={settings.notify_priority_normal === true}
+                  onChange={(v) => updateSetting('notify_priority_normal', v)}
+                />
+              }
+            />
+            <SettingRow
+              label="🔵 Low"
+              description="Low priority emails"
+              control={
+                <Toggle
+                  checked={settings.notify_priority_low === true}
+                  onChange={(v) => updateSetting('notify_priority_low', v)}
+                />
+              }
+            />
+            <SettingRow
+              label="🏷️ Promotional"
+              description="Marketing and promotional emails"
+              control={
+                <Toggle
+                  checked={settings.notify_priority_promotional === true}
+                  onChange={(v) => updateSetting('notify_priority_promotional', v)}
+                />
+              }
+            />
+          </div>
+
+          {/* Other triggers */}
+          <div
+            style={{
+              margin: 'var(--sp-4) 0',
+              padding: 'var(--sp-3)',
+              background: 'var(--soft)',
+              borderRadius: 'var(--radius)',
+            }}
+          >
+            <div
+              style={{
+                fontSize: 11,
+                color: 'var(--muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                fontWeight: 600,
+                marginBottom: 8,
+              }}
+            >
+              Other triggers
+            </div>
+
             <SettingRow
               label="Snoozed emails resurfacing"
               control={
