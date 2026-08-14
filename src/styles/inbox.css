@@ -419,24 +419,30 @@
   .inbox-toolbar {
     flex-direction: column;
     align-items: stretch;
-    overflow: visible;
+    overflow: hidden;
     padding: var(--sp-2);
     gap: var(--sp-2);
+    max-width: 100%;
   }
   .inbox-search {
     min-width: 0;
     width: 100%;
   }
   .inbox-filters {
+    display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: visible;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    padding-bottom: 2px;
-    /* Fade edge indicator */
-    -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
-    mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+    padding-bottom: 4px;
+    max-width: 100%;
+    width: 100%;
+    gap: 6px;
+    /* Fade edge indicator on right */
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+    mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+    -webkit-overflow-scrolling: touch;
   }
   .inbox-filters::-webkit-scrollbar {
     display: none;
@@ -446,6 +452,7 @@
     flex-shrink: 0;
     font-size: 11px;
     padding: 5px 10px;
+    white-space: nowrap;
   }
   .filter-divider {
     flex-shrink: 0;

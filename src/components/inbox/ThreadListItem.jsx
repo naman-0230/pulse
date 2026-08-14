@@ -66,6 +66,18 @@ export default function ThreadListItem({
             · {truncate(thread.subject || "(no subject)", 80)}
           </span>
         </div>
+        {thread.account_email && (
+          <div
+            style={{
+              fontSize: 10,
+              color: "var(--muted)",
+              marginTop: 2,
+            }}
+            title="Received at"
+          >
+            → {thread.account_email}
+          </div>
+        )}
         {summary && <div className="email-item-summary">{summary}</div>}
       </div>
 
