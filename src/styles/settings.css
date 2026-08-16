@@ -44,7 +44,7 @@
   flex-direction: column;
   gap: 2px;
   position: fixed;
-  top: 80px;
+  top: 200px;
   left: calc(var(--sidebar-w) + 24px);
   width: 190px;
   height: fit-content;
