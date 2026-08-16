@@ -369,18 +369,64 @@ export default function Settings() {
             id="digest"
             icon={Bell}
             title="Daily Digest"
-            description="Your morning briefing."
+            description="Morning briefing + evening wrap-up. Times are in your local timezone."
           >
             <SettingRow
-              label="Digest time"
-              description="When to generate your daily briefing"
+              label="Your timezone"
+              description="Used to schedule digests at the right local time"
               control={
-                <input
-                  type="time"
+                <select
                   className="time-input"
-                  value={settings.digest_time || "08:00"}
-                  onChange={(e) => updateSetting("digest_time", e.target.value)}
-                />
+                  style={{ width: 200, fontFamily: "var(--font-sans)" }}
+                  value={settings.user_timezone || "Asia/Kolkata"}
+                  onChange={(e) => updateSetting("user_timezone", e.target.value)}
+                >
+                  <option value="Asia/Kolkata">India (IST) — Asia/Kolkata</option>
+                  <option value="UTC">UTC</option>
+                  <option value="America/New_York">US East — New_York</option>
+                  <option value="America/Los_Angeles">US West — Los_Angeles</option>
+                  <option value="Europe/London">London</option>
+                  <option value="Europe/Berlin">Berlin</option>
+                  <option value="Asia/Singapore">Singapore</option>
+                  <option value="Asia/Tokyo">Tokyo</option>
+                  <option value="Australia/Sydney">Sydney</option>
+                </select>
+              }
+            />
+            <SettingRow
+              label="Morning digest time"
+              description="When to generate + notify morning briefing"
+              control={
+                <select
+                  className="time-input"
+                  style={{ width: 120, fontFamily: "var(--font-sans)" }}
+                  value={settings.digest_morning_hour ?? 8}
+                  onChange={(e) => updateSetting("digest_morning_hour", parseInt(e.target.value, 10))}
+                >
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <option key={i} value={i}>
+                      {i.toString().padStart(2, "0")}:00
+                    </option>
+                  ))}
+                </select>
+              }
+            />
+            <SettingRow
+              label="Evening digest time"
+              description="When to generate + notify evening wrap-up"
+              control={
+                <select
+                  className="time-input"
+                  style={{ width: 120, fontFamily: "var(--font-sans)" }}
+                  value={settings.digest_evening_hour ?? 20}
+                  onChange={(e) => updateSetting("digest_evening_hour", parseInt(e.target.value, 10))}
+                >
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <option key={i} value={i}>
+                      {i.toString().padStart(2, "0")}:00
+                    </option>
+                  ))}
+                </select>
               }
             />
             <SettingRow
