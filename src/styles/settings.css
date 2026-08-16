@@ -17,7 +17,8 @@
     position: relative !important;
     top: auto !important;
     left: auto !important;
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
