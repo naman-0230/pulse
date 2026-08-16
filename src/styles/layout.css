@@ -9,6 +9,11 @@
   background: var(--canvas);
 }
 
+/* The content column must NOT create its own scroll context */
+.app-shell > div:last-child {
+  min-height: 0;
+}
+
 /* ─── Sidebar (desktop) ────────────────────────────────────── */
 .sidebar {
   background: var(--paper);
