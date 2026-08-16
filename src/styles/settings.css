@@ -14,9 +14,9 @@
     padding-left: 0;
   }
   .settings-nav {
-    position: relative;
-    top: 0;
-    left: 0;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
     width: 100%;
     flex-direction: row;
     overflow-x: auto;
