@@ -27,6 +27,9 @@
     border-radius: var(--radius);
     scrollbar-width: none;
     -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+    mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
   }
   .settings-nav::-webkit-scrollbar {
     display: none;
@@ -34,7 +37,8 @@
   .settings-nav-link {
     white-space: nowrap;
     flex-shrink: 0;
-    padding: 8px 14px;
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }
 
