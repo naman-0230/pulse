@@ -7,11 +7,7 @@
   grid-template-columns: var(--sidebar-w) 1fr;
   min-height: 100vh;
   background: var(--canvas);
-}
-
-/* The content column must NOT create its own scroll context */
-.app-shell > div:last-child {
-  min-height: 0;
+  align-items: start;
 }
 
 /* ─── Sidebar (desktop) ────────────────────────────────────── */
