@@ -22,6 +22,9 @@ import UsageStatsCard from "../components/settings/UsageStatsCard";
 import { triggerInstall, isRunningAsPWA } from "../lib/pwa";
 import NotificationSettings from "../components/settings/NotificationSettings";
 import { useDialog } from "../components/shared/Dialog";
+import { ShieldCheck } from "lucide-react";
+import SessionsManager from "../components/settings/SessionsManager";
+import SecurityLog from "../components/settings/SecurityLog";
 
 const SECTIONS = [
   { id: "privacy", label: "Privacy", icon: Shield },
@@ -30,6 +33,7 @@ const SECTIONS = [
   { id: "processing", label: "Processing", icon: Filter },
   { id: "digest", label: "Digest", icon: Bell },
   { id: "usage", label: "AI Usage", icon: Activity },
+  { id: "security", label: "Security", icon: ShieldCheck },
   { id: "app", label: "App", icon: Sparkles },
   { id: "danger", label: "Danger zone", icon: AlertTriangle },
 ];
@@ -413,7 +417,7 @@ export default function Settings() {
             </div>
           </SettingsSection>
 
-                    {/* ─── App ─── */}
+          {/* ─── App ─── */}
           <SettingsSection
             id="app"
             icon={Sparkles}
@@ -446,6 +450,46 @@ export default function Settings() {
                 </Button>
               }
             />
+          </SettingsSection>
+
+          {/* ─── Security ─── */}
+          <SettingsSection
+            id="security"
+            icon={ShieldCheck}
+            title="Security"
+            description="Manage active sessions and review security events."
+          >
+            <div style={{ marginBottom: "var(--sp-5)" }}>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: "var(--muted)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.1em",
+                  fontWeight: 600,
+                  marginBottom: 8,
+                }}
+              >
+                Active sessions
+              </div>
+              <SessionsManager />
+            </div>
+
+            <div>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: "var(--muted)",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.1em",
+                  fontWeight: 600,
+                  marginBottom: 8,
+                }}
+              >
+                Recent security events
+              </div>
+              <SecurityLog />
+            </div>
           </SettingsSection>
 
           {/* ─── Danger ─── */}

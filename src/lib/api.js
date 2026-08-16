@@ -219,4 +219,14 @@ export const pulseApi = {
     // Attachments
   attachmentDownloadUrl: (attachmentId) =>
     `${API_URL}/pulse/attachments/${attachmentId}/download`,
+
+    // Security dashboard
+  getSessions: () => api.get("/auth/sessions"),
+  revokeSession: (id) => api.delete(`/auth/sessions/${id}`),
+  getSecurityEvents: (limit = 50, filters = {}) => {
+    const q = new URLSearchParams({ limit, ...filters }).toString();
+    return api.get(`/pulse/security/events?${q}`);
+  },
+  getSecurityStats: (hours = 24) =>
+    api.get(`/pulse/security/stats?hours=${hours}`),
 };
