@@ -234,4 +234,16 @@ export const pulseApi = {
   searchEmails: (q, limit = 20, offset = 0) =>
     api.get(`/pulse/search?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`),
   askQuestion: (question) => api.post("/pulse/search/ask", { question }),
+
+    exportBackup: async () => {
+    const res = await api.get("/pulse/backup/export");
+    const blob = new Blob([JSON.stringify(res, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+  runCleanup: () => api.post("/pulse/backup/cleanup"),
 };

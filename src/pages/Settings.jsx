@@ -571,6 +571,49 @@ export default function Settings() {
                 </Button>
               }
             />
+                        <SettingRow
+              label="Export all Pulse data"
+              description="Download emails, threads, settings, rules, topics, digests as JSON"
+              control={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={async () => {
+                    try {
+                      toast.info("Generating backup...");
+                      await pulseApi.exportBackup();
+                      toast.success("Backup downloaded");
+                    } catch (err) {
+                      toast.error(err.message);
+                    }
+                  }}
+                >
+                  Export
+                </Button>
+              }
+            />
+            <SettingRow
+              label="Data retention"
+              description={
+                (settings.data_retention_months || 0) > 0
+                  ? `Auto-delete emails older than ${settings.data_retention_months} months (runs monthly)`
+                  : "Keep all emails forever (no auto-deletion)"
+              }
+              control={
+                <CustomDropdown
+                  value={settings.data_retention_months ?? 0}
+                  onChange={(v) => updateSetting("data_retention_months", v)}
+                  width={160}
+                  options={[
+                    { value: 0, label: "Keep forever" },
+                    { value: 3, label: "3 months" },
+                    { value: 6, label: "6 months" },
+                    { value: 12, label: "12 months" },
+                    { value: 24, label: "24 months" },
+                  ]}
+                />
+              }
+            />
           </SettingsSection>
         </div>
       </div>
