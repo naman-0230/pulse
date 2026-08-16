@@ -229,4 +229,9 @@ export const pulseApi = {
   },
   getSecurityStats: (hours = 24) =>
     api.get(`/pulse/security/stats?hours=${hours}`),
+
+    // Search
+  searchEmails: (q, limit = 20, offset = 0) =>
+    api.get(`/pulse/search?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}`),
+  askQuestion: (question) => api.post("/pulse/search/ask", { question }),
 };

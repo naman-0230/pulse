@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import MobileTopBar from "./MobileTopBar";
 import MobileBottomNav from "./MobileBottomNav";
-
+import GlobalSearchBar from "./GlobalSearchBar";
 
 export default function AppShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -41,6 +41,17 @@ export default function AppShell({ children }) {
 
       <div>
         <MobileTopBar onMenuClick={() => setSidebarOpen(true)} />
+        <div
+          style={{
+            padding: "12px 24px 0",
+            borderBottom: "1px solid var(--soft-line)",
+            paddingBottom: 12,
+            display: "flex",
+            justifyContent: "center",
+          }}
+        >
+          <GlobalSearchBar />
+        </div>
         <main className="main-content">{children}</main>
         <MobileBottomNav />
       </div>

@@ -25,6 +25,7 @@ import { useDialog } from "../components/shared/Dialog";
 import { ShieldCheck } from "lucide-react";
 import SessionsManager from "../components/settings/SessionsManager";
 import SecurityLog from "../components/settings/SecurityLog";
+import CustomDropdown from "../components/shared/CustomDropdown";
 
 const SECTIONS = [
   { id: "privacy", label: "Privacy", icon: Shield },
@@ -263,21 +264,19 @@ export default function Settings() {
               label="Sync interval"
               description="How often to check for new emails"
               control={
-                <select
-                  className="time-input"
-                  style={{ width: 120, fontFamily: "var(--font-sans)" }}
+                <CustomDropdown
                   value={autoSync?.intervalMinutes || 10}
-                  onChange={(e) =>
-                    updateAutoSyncInterval(Number(e.target.value))
-                  }
+                  onChange={(v) => updateAutoSyncInterval(v)}
+                  width={140}
                   disabled={!autoSync?.enabled}
-                >
-                  <option value={5}>5 min</option>
-                  <option value={10}>10 min</option>
-                  <option value={15}>15 min</option>
-                  <option value={30}>30 min</option>
-                  <option value={60}>1 hour</option>
-                </select>
+                  options={[
+                    { value: 5, label: "5 minutes", hint: "very frequent" },
+                    { value: 10, label: "10 minutes", hint: "default" },
+                    { value: 15, label: "15 minutes" },
+                    { value: 30, label: "30 minutes" },
+                    { value: 60, label: "1 hour", hint: "battery-friendly" },
+                  ]}
+                />
               }
             />
             <SettingRow
@@ -371,62 +370,61 @@ export default function Settings() {
             title="Daily Digest"
             description="Morning briefing + evening wrap-up. Times are in your local timezone."
           >
-            <SettingRow
+              <SettingRow
               label="Your timezone"
               description="Used to schedule digests at the right local time"
               control={
-                <select
-                  className="time-input"
-                  style={{ width: 200, fontFamily: "var(--font-sans)" }}
+                <CustomDropdown
                   value={settings.user_timezone || "Asia/Kolkata"}
-                  onChange={(e) => updateSetting("user_timezone", e.target.value)}
-                >
-                  <option value="Asia/Kolkata">India (IST) — Asia/Kolkata</option>
-                  <option value="UTC">UTC</option>
-                  <option value="America/New_York">US East — New_York</option>
-                  <option value="America/Los_Angeles">US West — Los_Angeles</option>
-                  <option value="Europe/London">London</option>
-                  <option value="Europe/Berlin">Berlin</option>
-                  <option value="Asia/Singapore">Singapore</option>
-                  <option value="Asia/Tokyo">Tokyo</option>
-                  <option value="Australia/Sydney">Sydney</option>
-                </select>
+                  onChange={(v) => updateSetting("user_timezone", v)}
+                  width={220}
+                  options={[
+                    { value: "Asia/Kolkata", label: "India (IST)", hint: "Asia/Kolkata" },
+                    { value: "UTC", label: "UTC" },
+                    { value: "America/New_York", label: "US Eastern", hint: "America/New_York" },
+                    { value: "America/Chicago", label: "US Central", hint: "America/Chicago" },
+                    { value: "America/Los_Angeles", label: "US Pacific", hint: "America/Los_Angeles" },
+                    { value: "Europe/London", label: "London" },
+                    { value: "Europe/Berlin", label: "Berlin" },
+                    { value: "Europe/Paris", label: "Paris" },
+                    { value: "Asia/Singapore", label: "Singapore" },
+                    { value: "Asia/Tokyo", label: "Tokyo" },
+                    { value: "Asia/Dubai", label: "Dubai" },
+                    { value: "Australia/Sydney", label: "Sydney" },
+                  ]}
+                />
               }
             />
             <SettingRow
               label="Morning digest time"
-              description="When to generate + notify morning briefing"
+              description="When to send your morning briefing"
               control={
-                <select
-                  className="time-input"
-                  style={{ width: 120, fontFamily: "var(--font-sans)" }}
+                <CustomDropdown
                   value={settings.digest_morning_hour ?? 8}
-                  onChange={(e) => updateSetting("digest_morning_hour", parseInt(e.target.value, 10))}
-                >
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <option key={i} value={i}>
-                      {i.toString().padStart(2, "0")}:00
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => updateSetting("digest_morning_hour", v)}
+                  width={140}
+                  options={Array.from({ length: 24 }, (_, i) => ({
+                    value: i,
+                    label: `${i.toString().padStart(2, "0")}:00`,
+                    hint: i < 12 ? "morning" : i < 17 ? "afternoon" : "evening",
+                  }))}
+                />
               }
             />
             <SettingRow
               label="Evening digest time"
-              description="When to generate + notify evening wrap-up"
+              description="When to send your evening wrap-up"
               control={
-                <select
-                  className="time-input"
-                  style={{ width: 120, fontFamily: "var(--font-sans)" }}
+                <CustomDropdown
                   value={settings.digest_evening_hour ?? 20}
-                  onChange={(e) => updateSetting("digest_evening_hour", parseInt(e.target.value, 10))}
-                >
-                  {Array.from({ length: 24 }, (_, i) => (
-                    <option key={i} value={i}>
-                      {i.toString().padStart(2, "0")}:00
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => updateSetting("digest_evening_hour", v)}
+                  width={140}
+                  options={Array.from({ length: 24 }, (_, i) => ({
+                    value: i,
+                    label: `${i.toString().padStart(2, "0")}:00`,
+                    hint: i < 12 ? "morning" : i < 17 ? "afternoon" : "evening",
+                  }))}
+                />
               }
             />
             <SettingRow

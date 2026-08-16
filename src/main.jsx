@@ -18,6 +18,7 @@ import "./styles/suggestions.css";
 import "./styles/memory.css";
 import "./styles/digests.css";
 import "./styles/dialog.css";
+import "./styles/search.css";
 
 import App from "./App.jsx";
 

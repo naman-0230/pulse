@@ -23,6 +23,7 @@ import Topics from "./pages/Topics";
 import Digests from "./pages/Digests";
 import Onboarding from "./pages/Onboarding";
 import { initTheme } from "./lib/theme";
+import Search from "./pages/Search";
 
 /**
  * Root layout — wraps every page with providers, shell, scroll restore
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
       { path: "digests", element: <Digests /> },
       { path: "settings", element: <Settings /> },
       { path: "onboarding", element: <Onboarding /> },
+      { path: "search", element: <Search /> },
     ],
   },
 ]);
