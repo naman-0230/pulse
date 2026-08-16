@@ -8,6 +8,7 @@
   gap: var(--sp-6);
   margin-top: var(--sp-2);
   min-width: 0;
+  align-items: start;
 }
 
 @media (max-width: 900px) {
