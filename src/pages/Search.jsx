@@ -47,7 +47,15 @@ export default function Search() {
         setResults({ type: "keyword", ...res });
       }
     } catch (err) {
-      toast.error(err.message);
+      const msg = err.message || "Search failed";
+      if (msg.includes("Too many requests")) {
+        toast.error("Rate limited. Wait a moment and try again.");
+      } else if (msg.includes("json_validate_failed") || msg.includes("Failed to generate")) {
+        toast.error("AI couldn't process that query. Try rephrasing.");
+      } else {
+        toast.error(msg);
+      }
+      setResults(null);
     } finally {
       setLoading(false);
     }
