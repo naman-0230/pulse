@@ -20,6 +20,7 @@ import ExtractedEvents from "../components/email/ExtractedEvents";
 import DaybookSuggestions from "../components/email/DaybookSuggestions";
 import AttachmentList from "../components/email/AttachmentList";
 import AIFeedbackButton from "../components/email/AIFeedbackButton";
+import { sanitizeEmailHtml } from "../lib/sanitizeHtml";
 
 import { invalidateThread, invalidateThreads, optimisticUpdateThread } from "../lib/cache";
 import { relativeTime, formatDateTime, titleCase } from "../lib/utils";
@@ -58,7 +59,7 @@ function MessageBodyToggle({ email }) {
         mode === "html" && htmlContent ? (
           <div
             className="email-body-html-wrap"
-            dangerouslySetInnerHTML={{ __html: htmlContent }}
+            dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(htmlContent) }}
           />
         ) : (
           <div

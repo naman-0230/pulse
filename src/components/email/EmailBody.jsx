@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { sanitizeEmailHtml } from "../../lib/sanitizeHtml";
 
 export default function EmailBody({ email }) {
   const hasHtml = Boolean(email.body_html);
@@ -40,7 +41,7 @@ export default function EmailBody({ email }) {
       {mode === "html" ? (
         <div
           className="email-body-html-wrap"
-          dangerouslySetInnerHTML={{ __html: content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(content) }}
         />
       ) : (
         <div className="email-body-content">{content}</div>
